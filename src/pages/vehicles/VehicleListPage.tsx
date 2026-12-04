@@ -9,7 +9,6 @@ import {
   Typography,
   Pagination,
   App,
-  Grid,
 } from 'antd';
 import {
   EyeOutlined,
@@ -23,7 +22,6 @@ import { ROUTIC_COLORS } from '../../theme/colors';
 import { useRouticTheme } from '../../theme/ThemeContext';
 
 const { Title, Text, Paragraph } = Typography;
-const { useBreakpoint } = Grid;
 
 export interface VehicleItem {
   _id: string;
@@ -75,8 +73,6 @@ export const VehicleListPage: React.FC = () => {
   const navigate = useNavigate();
   const { mode, tableDensity } = useRouticTheme();
   const { message } = App.useApp();
-  const screens = useBreakpoint();
-  const isMobile = screens.sm === false;
   const isLight = mode === 'light';
 
   const primaryInk = isLight ? ROUTIC_COLORS.CHARCOAL_INK : ROUTIC_COLORS.WARM_PARCHMENT;
@@ -108,9 +104,8 @@ export const VehicleListPage: React.FC = () => {
 
       const res = await apiClient.get('/vehicles/admin/queue', { params });
       if (res.data?.success) {
-        const rows = res.data.vehicles ?? res.data.data ?? [];
-        setData(Array.isArray(rows) ? rows : []);
-        setTotal(res.data.total ?? rows.length ?? 0);
+        setData(res.data.data || []);
+        setTotal(res.data.total || 0);
       }
     } catch (err: unknown) {
       const errorMsg =
@@ -217,11 +212,7 @@ export const VehicleListPage: React.FC = () => {
       render: (_: unknown, r: VehicleItem) => {
         const rateNgn = (r.pricing?.dailyRate || 0) / 100;
         return (
-          <Text
-            strong
-            className="routic-numeral"
-            style={{ color: ROUTIC_COLORS.BRIGHT_ORANGE, whiteSpace: 'nowrap' }}
-          >
+          <Text strong className="routic-numeral" style={{ color: ROUTIC_COLORS.BRIGHT_ORANGE }}>
             ₦{rateNgn.toLocaleString()}
           </Text>
         );
@@ -263,7 +254,7 @@ export const VehicleListPage: React.FC = () => {
       dataIndex: 'createdAt',
       key: 'createdAt',
       render: (date: string) => (
-        <Text className="routic-numeral" style={{ color: secondaryInk, whiteSpace: 'nowrap' }}>
+        <Text className="routic-numeral" style={{ color: secondaryInk }}>
           {dayjs(date).format('YYYY-MM-DD')}
         </Text>
       ),
@@ -277,13 +268,12 @@ export const VehicleListPage: React.FC = () => {
           type="primary"
           size="small"
           icon={<EyeOutlined />}
-          onClick={() => navigate(`/vehicles/${record._id}`, { state: { vehicle: record } })}
+          onClick={() => navigate(`/vehicles/${record._id}`)}
           style={{
             backgroundColor: ROUTIC_COLORS.BRIGHT_ORANGE,
             borderColor: ROUTIC_COLORS.BRIGHT_ORANGE,
             color: ROUTIC_COLORS.WARM_PARCHMENT,
             fontWeight: 600,
-            whiteSpace: 'nowrap',
           }}
         >
           Inspect Listing
@@ -366,14 +356,14 @@ export const VehicleListPage: React.FC = () => {
             gap: 12,
           }}
         >
-          <Space direction="horizontal" size={12} wrap style={{ width: isMobile ? '100%' : 'auto' }}>
+          <Space direction="horizontal" size={16} wrap>
             <Select
               value={listingStatus}
               onChange={(val) => {
                 setListingStatus(val);
                 setPage(1);
               }}
-              style={{ width: isMobile ? '100%' : 195, minWidth: 165 }}
+              style={{ width: 195 }}
               options={[
                 { label: 'All Listing Statuses', value: 'ALL' },
                 { label: 'Pending Review', value: 'PENDING_REVIEW' },
@@ -390,7 +380,7 @@ export const VehicleListPage: React.FC = () => {
                 setVerificationStatus(val);
                 setPage(1);
               }}
-              style={{ width: isMobile ? '100%' : 195, minWidth: 165 }}
+              style={{ width: 195 }}
               options={[
                 { label: 'All Verifications', value: 'ALL' },
                 { label: 'Approved', value: 'APPROVED' },
@@ -412,7 +402,6 @@ export const VehicleListPage: React.FC = () => {
           dataSource={data}
           loading={loading}
           pagination={false}
-          scroll={{ x: 'max-content' }}
           locale={{
             emptyText: (
               <div style={{ padding: '40px 0', textAlign: 'center' }}>

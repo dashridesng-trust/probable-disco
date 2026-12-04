@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Modal, Image, Typography, Space, Button } from 'antd';
 import { EyeOutlined, DownloadOutlined } from '@ant-design/icons';
 import { ROUTIC_COLORS } from '../../theme/colors';
-import { useRouticTheme } from '../../theme/ThemeContext';
 
 const { Text } = Typography;
 
@@ -20,12 +19,10 @@ export const EvidenceViewer: React.FC<EvidenceViewerProps> = ({
   description,
 }) => {
   const [modalOpen, setModalOpen] = useState(false);
-  const { mode } = useRouticTheme();
-  const isLight = mode === 'light';
 
   if (!fileUrl) {
     return (
-      <Text className="routic-serif-italic" style={{ color: ROUTIC_COLORS.SLATE_GRAY }}>
+      <Text type="secondary" style={{ color: ROUTIC_COLORS.COOL_GRAY }}>
         No evidence file provided
       </Text>
     );
@@ -40,13 +37,7 @@ export const EvidenceViewer: React.FC<EvidenceViewerProps> = ({
             alt={title}
             width={72}
             height={52}
-            style={{
-              objectFit: 'cover',
-              borderRadius: 6,
-              border: `1px solid ${
-                isLight ? ROUTIC_COLORS.WARM_STONE : ROUTIC_COLORS.ROYAL_NAVY
-              }`,
-            }}
+            style={{ objectFit: 'cover', borderRadius: 6, border: `1px solid ${ROUTIC_COLORS.LIGHT_BLUE_GRAY}` }}
           />
         ) : (
           <Button
@@ -54,8 +45,8 @@ export const EvidenceViewer: React.FC<EvidenceViewerProps> = ({
             icon={<EyeOutlined />}
             onClick={() => setModalOpen(true)}
             style={{
-              borderColor: isLight ? ROUTIC_COLORS.SAND_RULE : ROUTIC_COLORS.ROYAL_NAVY,
-              color: isLight ? ROUTIC_COLORS.CHARCOAL_INK : ROUTIC_COLORS.WARM_PARCHMENT,
+              borderColor: ROUTIC_COLORS.LIGHT_BLUE_GRAY,
+              color: ROUTIC_COLORS.DEEP_NAVY,
             }}
           >
             Inspect Document
@@ -90,11 +81,7 @@ export const EvidenceViewer: React.FC<EvidenceViewerProps> = ({
         )}
         <div style={{ textAlign: 'center', minHeight: 300 }}>
           {fileType === 'image' ? (
-            <img
-              src={fileUrl}
-              alt={title}
-              style={{ maxWidth: '100%', maxHeight: 500, objectFit: 'contain' }}
-            />
+            <img src={fileUrl} alt={title} style={{ maxWidth: '100%', maxHeight: 500, objectFit: 'contain' }} />
           ) : (
             <iframe
               src={fileUrl}

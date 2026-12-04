@@ -202,7 +202,7 @@ const RefineAppWithAuth: React.FC = () => {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <UnsavedChangesNotifier />
-      <DocumentTitleHandler handler={() => 'Routic — Operations Portal'} />
+      <DocumentTitleHandler handler={() => 'Routic Admin Operations'} />
     </Refine>
   );
 };

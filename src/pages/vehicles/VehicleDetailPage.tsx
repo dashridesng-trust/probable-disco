@@ -24,7 +24,7 @@ import {
   EnvironmentOutlined,
   DollarOutlined,
 } from '@ant-design/icons';
-import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { apiClient } from '../../api/client';
 import { ROUTIC_COLORS } from '../../theme/colors';
@@ -36,8 +36,6 @@ const { TextArea } = Input;
 export const VehicleDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const location = useLocation();
-  const stateVehicle = (location.state as { vehicle?: any } | null)?.vehicle ?? null;
   const { mode } = useRouticTheme();
   const { message } = App.useApp();
   const isLight = mode === 'light';
@@ -47,70 +45,46 @@ export const VehicleDetailPage: React.FC = () => {
   const cardSurface = isLight ? ROUTIC_COLORS.WARM_IVORY : ROUTIC_COLORS.DEEP_NAVY;
   const cardBorder = isLight ? ROUTIC_COLORS.WARM_STONE : ROUTIC_COLORS.ROYAL_NAVY;
 
-  const [loading, setLoading] = useState(!stateVehicle);
-  const [data, setData] = useState<any>(stateVehicle);
+  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState<any>(null);
   const [isReviewModalVisible, setIsReviewModalVisible] = useState(false);
   const [submittingReview, setSubmittingReview] = useState(false);
   const [form] = Form.useForm();
 
-  const fetchDetail = useCallback(async (forceNetwork = false) => {
+  const fetchDetail = useCallback(async () => {
     if (!id) return;
-    if (!forceNetwork && stateVehicle && stateVehicle._id === id) {
-      setData(stateVehicle);
-      setLoading(false);
-      return;
-    }
-
     setLoading(true);
     try {
-      const res = await apiClient.get(`/vehicles/admin/${id}`);
-      if (res.data?.success && res.data.data) {
+      const res = await apiClient.get(`/vehicles/${id}`);
+      if (res.data?.success) {
         setData(res.data.data);
-        return;
       }
-    } catch {
-      // Fallback to admin queue lookup if /vehicles/admin/:id is not yet deployed
-      try {
-        const queueRes = await apiClient.get('/vehicles/admin/queue', {
-          params: { page: 1, limit: 50 },
-        });
-        const list = queueRes.data?.vehicles ?? queueRes.data?.data ?? [];
-        const match = Array.isArray(list)
-          ? list.find((v: any) => v._id === id || v.id === id)
-          : null;
-        if (match) {
-          setData(match);
-          return;
-        }
-      } catch (err: unknown) {
-        const errorMsg =
-          err && typeof err === 'object' && 'message' in err
-            ? String((err as { message: string }).message)
-            : 'Failed to load vehicle details';
-        message.error(errorMsg);
-      }
+    } catch (err: unknown) {
+      const errorMsg =
+        err && typeof err === 'object' && 'message' in err
+          ? String((err as { message: string }).message)
+          : 'Failed to load vehicle details';
+      message.error(errorMsg);
     } finally {
       setLoading(false);
     }
-  }, [id, stateVehicle, message]);
+  }, [id, message]);
 
   useEffect(() => {
-    fetchDetail(false);
+    fetchDetail();
   }, [fetchDetail]);
 
   const handleReviewSubmit = async (values: any) => {
     if (!id) return;
     setSubmittingReview(true);
     try {
-      const payload: Record<string, unknown> = {
+      const payload: Record<string, any> = {
         action: values.action,
+        decisionReason: values.decisionReason,
+        reviewNotes: values.reviewNotes,
       };
 
-      if (values.reason?.trim()) {
-        payload.reason = values.reason.trim();
-      }
-
-      if (values.securityDepositNgn !== undefined && values.securityDepositNgn !== null) {
+      if (values.securityDepositNgn) {
         // Convert NGN to kobo
         payload.securityDepositAmount = Math.round(values.securityDepositNgn * 100);
       }
@@ -120,11 +94,7 @@ export const VehicleDetailPage: React.FC = () => {
         message.success('Vehicle listing adjudicated successfully.');
         setIsReviewModalVisible(false);
         form.resetFields();
-        if (res.data.data) {
-          setData(res.data.data);
-        } else {
-          fetchDetail(true);
-        }
+        fetchDetail();
       }
     } catch (err: unknown) {
       const errorMsg =
@@ -454,14 +424,11 @@ export const VehicleDetailPage: React.FC = () => {
           </Form.Item>
 
           <Form.Item
-            name="reason"
+            name="decisionReason"
             label="Decision Reason (Mandatory Compliance Reason)"
             rules={[{ required: true, message: 'Reason is required for the audit trail' }]}
           >
-            <TextArea
-              rows={3}
-              placeholder="e.g., Valid documents, clear inspection photos, roadworthy"
-            />
+            <Input placeholder="e.g., Valid documents, clear inspection photos, roadworthy" />
           </Form.Item>
 
           <Form.Item
@@ -476,6 +443,10 @@ export const VehicleDetailPage: React.FC = () => {
               parser={(value) => (value ? Number(value.replace(/₦\s?|(,*)/g, '')) : 0) as any}
               min={0}
             />
+          </Form.Item>
+
+          <Form.Item name="reviewNotes" label="Internal Review Notes (Not Customer Visible)">
+            <TextArea rows={3} placeholder="Private notes for the compliance audit" />
           </Form.Item>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 16 }}>

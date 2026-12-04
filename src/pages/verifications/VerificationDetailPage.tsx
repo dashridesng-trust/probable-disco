@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Card,
   Row,
@@ -13,6 +13,8 @@ import {
   Input,
   Select,
   Image,
+  Segmented,
+  Alert,
   App,
 } from 'antd';
 import {
@@ -21,6 +23,8 @@ import {
   CloseCircleOutlined,
   ExclamationCircleOutlined,
   EnvironmentOutlined,
+  ClockCircleOutlined,
+  LockOutlined,
 } from '@ant-design/icons';
 import { useParams, useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
@@ -30,6 +34,13 @@ import { useRouticTheme } from '../../theme/ThemeContext';
 
 const { Title, Text, Paragraph } = Typography;
 const { TextArea } = Input;
+
+type DocReviewStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+
+interface DocReviewState {
+  status: DocReviewStatus;
+  reason: string;
+}
 
 export const VerificationDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -45,9 +56,23 @@ export const VerificationDetailPage: React.FC = () => {
 
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<any>(null);
+  const [docReviews, setDocReviews] = useState<Record<string, DocReviewState>>({});
   const [isReviewModalVisible, setIsReviewModalVisible] = useState(false);
   const [submittingReview, setSubmittingReview] = useState(false);
   const [form] = Form.useForm();
+
+  const syncDocReviewsFromData = useCallback((caseData: any) => {
+    const initial: Record<string, DocReviewState> = {};
+    if (Array.isArray(caseData?.documents)) {
+      for (const doc of caseData.documents) {
+        initial[doc.type] = {
+          status: (doc.status as DocReviewStatus) || 'PENDING',
+          reason: doc.rejectionReason || '',
+        };
+      }
+    }
+    setDocReviews(initial);
+  }, []);
 
   const fetchDetail = useCallback(async () => {
     if (!id) return;
@@ -56,6 +81,7 @@ export const VerificationDetailPage: React.FC = () => {
       const res = await apiClient.get(`/verifications/${id}`);
       if (res.data?.success) {
         setData(res.data.data);
+        syncDocReviewsFromData(res.data.data);
       }
     } catch (err: unknown) {
       const errorMsg =
@@ -66,23 +92,107 @@ export const VerificationDetailPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [id, message]);
+  }, [id, message, syncDocReviewsFromData]);
 
   useEffect(() => {
     fetchDetail();
   }, [fetchDetail]);
 
+  const docSummary = useMemo(() => {
+    const docs: any[] = data?.documents || [];
+    let approved = 0;
+    let rejected = 0;
+    let pending = 0;
+
+    for (const doc of docs) {
+      const st = docReviews[doc.type]?.status || doc.status || 'PENDING';
+      if (st === 'APPROVED') approved += 1;
+      else if (st === 'REJECTED') rejected += 1;
+      else pending += 1;
+    }
+
+    const canFullyApprove = docs.length > 0 && rejected === 0 && pending === 0;
+    return { total: docs.length, approved, rejected, pending, canFullyApprove };
+  }, [data, docReviews]);
+
+  const updateDocReview = (docType: string, patch: Partial<DocReviewState>) => {
+    setDocReviews((prev) => ({
+      ...prev,
+      [docType]: {
+        status: prev[docType]?.status || 'PENDING',
+        reason: prev[docType]?.reason || '',
+        ...patch,
+      },
+    }));
+  };
+
+  const openAdjudicationModal = () => {
+    const missingReasonDoc = (data?.documents || []).find((doc: any) => {
+      const review = docReviews[doc.type];
+      return review?.status === 'REJECTED' && !review.reason?.trim();
+    });
+
+    if (missingReasonDoc) {
+      message.warning(
+        `Please enter a specific error reason for flagged document: ${missingReasonDoc.type}`,
+      );
+      return;
+    }
+
+    const defaultOutcome = docSummary.canFullyApprove
+      ? 'APPROVED'
+      : docSummary.rejected > 0
+        ? 'RETRY_REQUIRED'
+        : 'PENDING';
+
+    const flaggedReasons = (data?.documents || [])
+      .filter((doc: any) => docReviews[doc.type]?.status === 'REJECTED')
+      .map((doc: any) => `${doc.type}: ${docReviews[doc.type]?.reason?.trim()}`)
+      .join('; ');
+
+    form.setFieldsValue({
+      status: defaultOutcome,
+      decisionReason:
+        flaggedReasons ||
+        (docSummary.canFullyApprove
+          ? 'All submitted documents verified and compliant.'
+          : ''),
+    });
+    setIsReviewModalVisible(true);
+  };
+
   const handleReviewSubmit = async (values: any) => {
     if (!id) return;
+
+    if (values.status === 'APPROVED' && !docSummary.canFullyApprove) {
+      message.error(
+        'Cannot approve case while documents are flagged with errors or still pending review.',
+      );
+      return;
+    }
+
     setSubmittingReview(true);
     try {
-      const payload: Record<string, string> = {
+      const documentReviewsPayload = Object.entries(docReviews)
+        .filter(([, state]) => state.status === 'APPROVED' || state.status === 'REJECTED')
+        .map(([type, state]) => ({
+          type,
+          status: state.status as 'APPROVED' | 'REJECTED',
+          ...(state.status === 'REJECTED' && state.reason?.trim()
+            ? { reason: state.reason.trim() }
+            : {}),
+        }));
+
+      const payload: Record<string, unknown> = {
         status: values.status,
         decisionReason: values.decisionReason?.trim(),
       };
 
       if (values.reviewNotes?.trim()) {
         payload.reviewNotes = values.reviewNotes.trim();
+      }
+      if (documentReviewsPayload.length > 0) {
+        payload.documentReviews = documentReviewsPayload;
       }
 
       const res = await apiClient.patch(`/verifications/${id}/review`, payload);
@@ -139,6 +249,9 @@ export const VerificationDetailPage: React.FC = () => {
     );
   }
 
+  const applicant =
+    data.userId && typeof data.userId === 'object' ? data.userId : null;
+
   return (
     <div style={{ maxWidth: 1360, margin: '0 auto' }}>
       {/* Top Bar */}
@@ -185,7 +298,7 @@ export const VerificationDetailPage: React.FC = () => {
           <Button
             type="primary"
             size="large"
-            onClick={() => setIsReviewModalVisible(true)}
+            onClick={openAdjudicationModal}
             style={{
               backgroundColor: ROUTIC_COLORS.BRIGHT_ORANGE,
               borderColor: ROUTIC_COLORS.BRIGHT_ORANGE,
@@ -194,7 +307,7 @@ export const VerificationDetailPage: React.FC = () => {
               padding: '0 22px',
             }}
           >
-            Adjudicate Case
+            {docSummary.canFullyApprove ? 'Adjudicate & Approve' : 'Save Review Decision'}
           </Button>
         </Space>
       </div>
@@ -216,6 +329,17 @@ export const VerificationDetailPage: React.FC = () => {
               <Descriptions.Item label="Case ID">
                 <Text code>{data._id}</Text>
               </Descriptions.Item>
+              {applicant && (
+                <Descriptions.Item label="Applicant">
+                  <Text strong style={{ color: primaryInk }}>
+                    {`${applicant.firstName || ''} ${applicant.lastName || ''}`.trim() ||
+                      applicant.email}
+                  </Text>
+                </Descriptions.Item>
+              )}
+              {applicant?.email && (
+                <Descriptions.Item label="Email">{applicant.email}</Descriptions.Item>
+              )}
               <Descriptions.Item label="Target Type">
                 <Tag
                   style={{
@@ -238,8 +362,8 @@ export const VerificationDetailPage: React.FC = () => {
                       data.status === 'APPROVED'
                         ? ROUTIC_COLORS.ROYAL_NAVY
                         : data.status === 'PENDING'
-                        ? ROUTIC_COLORS.GOLDEN_AMBER
-                        : ROUTIC_COLORS.BRIGHT_ORANGE,
+                          ? ROUTIC_COLORS.GOLDEN_AMBER
+                          : ROUTIC_COLORS.BRIGHT_ORANGE,
                     color:
                       data.status === 'PENDING'
                         ? ROUTIC_COLORS.CHARCOAL_INK
@@ -317,13 +441,52 @@ export const VerificationDetailPage: React.FC = () => {
           )}
         </Col>
 
-        {/* Document Evidence Viewer */}
+        {/* Document Evidence Viewer with Per-Document Adjudication */}
         <Col xs={24} lg={16}>
           <Card
             title={
-              <span style={{ color: primaryInk }}>
-                Submitted Document Gallery ({data.documents?.length || 0} Files)
-              </span>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: 8,
+                }}
+              >
+                <span style={{ color: primaryInk }}>
+                  Submitted Document Gallery ({docSummary.total} Files)
+                </span>
+                <Space size={6} wrap>
+                  <Tag
+                    style={{
+                      backgroundColor: ROUTIC_COLORS.DEEP_NAVY,
+                      color: ROUTIC_COLORS.WARM_PARCHMENT,
+                      border: 'none',
+                    }}
+                  >
+                    {docSummary.approved} Approved
+                  </Tag>
+                  <Tag
+                    style={{
+                      backgroundColor: ROUTIC_COLORS.BRIGHT_ORANGE,
+                      color: ROUTIC_COLORS.WARM_PARCHMENT,
+                      border: 'none',
+                    }}
+                  >
+                    {docSummary.rejected} Flagged
+                  </Tag>
+                  <Tag
+                    style={{
+                      backgroundColor: ROUTIC_COLORS.GOLDEN_AMBER,
+                      color: ROUTIC_COLORS.CHARCOAL_INK,
+                      border: 'none',
+                    }}
+                  >
+                    {docSummary.pending} Pending
+                  </Tag>
+                </Space>
+              </div>
             }
             variant="outlined"
             style={{
@@ -332,61 +495,175 @@ export const VerificationDetailPage: React.FC = () => {
               borderColor: cardBorder,
             }}
           >
-            <Row gutter={[16, 16]}>
-              {data.documents?.map((doc: any, index: number) => (
-                <Col xs={24} sm={12} key={index}>
-                  <Card
-                    size="small"
-                    variant="outlined"
-                    style={{
-                      borderRadius: 10,
-                      backgroundColor: isLight
-                        ? ROUTIC_COLORS.CREAM_SURFACE
-                        : ROUTIC_COLORS.MIDNIGHT_BLUE,
-                      borderColor: cardBorder,
-                    }}
-                  >
-                    <div style={{ marginBottom: 8 }}>
-                      <Tag
-                        style={{
-                          backgroundColor: ROUTIC_COLORS.ROYAL_NAVY,
-                          color: ROUTIC_COLORS.WARM_PARCHMENT,
-                          border: 'none',
-                          fontWeight: 600,
-                        }}
-                      >
-                        {doc.type}
-                      </Tag>
-                    </div>
+            {!docSummary.canFullyApprove && (
+              <Alert
+                type="info"
+                showIcon
+                style={{
+                  marginBottom: 16,
+                  borderRadius: 8,
+                  backgroundColor: isLight
+                    ? ROUTIC_COLORS.CREAM_SURFACE
+                    : ROUTIC_COLORS.MIDNIGHT_BLUE,
+                  borderColor: cardBorder,
+                }}
+                message="Partial Document Review Mode"
+                description="Mark accurate documents as Approved and Flag Error on invalid documents. The case remains Pending or Retry Required until every required document is approved."
+              />
+            )}
 
-                    <div
+            <Row gutter={[16, 16]}>
+              {data.documents?.map((doc: any, index: number) => {
+                const reviewState = docReviews[doc.type] || {
+                  status: (doc.status as DocReviewStatus) || 'PENDING',
+                  reason: doc.rejectionReason || '',
+                };
+
+                return (
+                  <Col xs={24} sm={12} key={doc.type || index}>
+                    <Card
+                      size="small"
+                      variant="outlined"
                       style={{
-                        height: 210,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
+                        borderRadius: 10,
                         backgroundColor: isLight
-                          ? ROUTIC_COLORS.WARM_PARCHMENT
-                          : ROUTIC_COLORS.DARK_NAVY,
-                        borderRadius: 8,
-                        overflow: 'hidden',
+                          ? ROUTIC_COLORS.CREAM_SURFACE
+                          : ROUTIC_COLORS.MIDNIGHT_BLUE,
+                        borderColor:
+                          reviewState.status === 'REJECTED'
+                            ? ROUTIC_COLORS.BRIGHT_ORANGE
+                            : reviewState.status === 'APPROVED'
+                              ? ROUTIC_COLORS.ROYAL_NAVY
+                              : cardBorder,
                       }}
                     >
-                      <Image
-                        src={doc.url}
-                        alt={doc.type}
-                        style={{ maxHeight: 210, objectFit: 'contain' }}
+                      <div
+                        style={{
+                          marginBottom: 8,
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          flexWrap: 'wrap',
+                          gap: 6,
+                        }}
+                      >
+                        <Tag
+                          style={{
+                            backgroundColor: ROUTIC_COLORS.ROYAL_NAVY,
+                            color: ROUTIC_COLORS.WARM_PARCHMENT,
+                            border: 'none',
+                            fontWeight: 600,
+                            marginInlineEnd: 0,
+                          }}
+                        >
+                          {doc.type}
+                        </Tag>
+
+                        <Space size={6} wrap>
+                          {doc.status === 'APPROVED' && (
+                            <Tag
+                              icon={<LockOutlined />}
+                              style={{
+                                marginInlineEnd: 0,
+                                border: `1px solid ${cardBorder}`,
+                                backgroundColor: isLight
+                                  ? ROUTIC_COLORS.WARM_PARCHMENT
+                                  : ROUTIC_COLORS.DARK_NAVY,
+                                color: secondaryInk,
+                                fontSize: 11,
+                              }}
+                            >
+                              Locked
+                            </Tag>
+                          )}
+                          <Tag
+                            icon={
+                              reviewState.status === 'APPROVED' ? (
+                                <CheckCircleOutlined />
+                              ) : reviewState.status === 'REJECTED' ? (
+                                <CloseCircleOutlined />
+                              ) : (
+                                <ClockCircleOutlined />
+                              )
+                            }
+                            style={{
+                              marginInlineEnd: 0,
+                              border: 'none',
+                              fontWeight: 600,
+                              backgroundColor:
+                                reviewState.status === 'APPROVED'
+                                  ? ROUTIC_COLORS.DEEP_NAVY
+                                  : reviewState.status === 'REJECTED'
+                                    ? ROUTIC_COLORS.BRIGHT_ORANGE
+                                    : ROUTIC_COLORS.GOLDEN_AMBER,
+                              color:
+                                reviewState.status === 'PENDING'
+                                  ? ROUTIC_COLORS.CHARCOAL_INK
+                                  : ROUTIC_COLORS.WARM_PARCHMENT,
+                            }}
+                          >
+                            {reviewState.status}
+                          </Tag>
+                        </Space>
+                      </div>
+
+                      <div
+                        style={{
+                          height: 200,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          backgroundColor: isLight
+                            ? ROUTIC_COLORS.WARM_PARCHMENT
+                            : ROUTIC_COLORS.DARK_NAVY,
+                          borderRadius: 8,
+                          overflow: 'hidden',
+                        }}
+                      >
+                        <Image
+                          src={doc.url}
+                          alt={doc.type}
+                          style={{ maxHeight: 200, objectFit: 'contain' }}
+                        />
+                      </div>
+
+                      <div
+                        className="routic-numeral"
+                        style={{ marginTop: 8, marginBottom: 10, fontSize: 11, color: secondaryInk }}
+                      >
+                        Uploaded: {dayjs(doc.uploadedAt).format('YYYY-MM-DD HH:mm')}
+                      </div>
+
+                      {/* Per-Document Review Controls */}
+                      <Segmented<DocReviewStatus>
+                        block
+                        size="small"
+                        value={reviewState.status}
+                        onChange={(val) => updateDocReview(doc.type, { status: val })}
+                        options={[
+                          { label: 'Approve', value: 'APPROVED' },
+                          { label: 'Pending', value: 'PENDING' },
+                          { label: 'Flag Error', value: 'REJECTED' },
+                        ]}
                       />
-                    </div>
-                    <div
-                      className="routic-numeral"
-                      style={{ marginTop: 8, fontSize: 11, color: secondaryInk }}
-                    >
-                      Uploaded: {dayjs(doc.uploadedAt).format('YYYY-MM-DD HH:mm')}
-                    </div>
-                  </Card>
-                </Col>
-              ))}
+
+                      {reviewState.status === 'REJECTED' && (
+                        <div style={{ marginTop: 10 }}>
+                          <Input
+                            size="small"
+                            placeholder="Specify document error (required)..."
+                            value={reviewState.reason}
+                            onChange={(e) =>
+                              updateDocReview(doc.type, { reason: e.target.value })
+                            }
+                            status={!reviewState.reason?.trim() ? 'error' : undefined}
+                          />
+                        </div>
+                      )}
+                    </Card>
+                  </Col>
+                );
+              })}
             </Row>
           </Card>
         </Col>
@@ -404,8 +681,18 @@ export const VerificationDetailPage: React.FC = () => {
           form={form}
           layout="vertical"
           onFinish={handleReviewSubmit}
-          initialValues={{ status: 'APPROVED' }}
+          initialValues={{ status: 'RETRY_REQUIRED' }}
         >
+          {!docSummary.canFullyApprove && (
+            <Alert
+              type="warning"
+              showIcon
+              style={{ marginBottom: 14, borderRadius: 8 }}
+              message="Full approval locked"
+              description={`${docSummary.rejected} flagged and ${docSummary.pending} pending document(s) remain. Keep case as Retry Required or Pending until all requirements are met.`}
+            />
+          )}
+
           <Form.Item
             name="status"
             label="Decision Outcome"
@@ -415,27 +702,45 @@ export const VerificationDetailPage: React.FC = () => {
               options={[
                 {
                   label: (
-                    <span style={{ color: isLight ? ROUTIC_COLORS.ROYAL_NAVY : ROUTIC_COLORS.WARM_PARCHMENT, fontWeight: 600 }}>
-                      <CheckCircleOutlined /> Approve
+                    <span
+                      style={{
+                        color: docSummary.canFullyApprove
+                          ? isLight
+                            ? ROUTIC_COLORS.ROYAL_NAVY
+                            : ROUTIC_COLORS.WARM_PARCHMENT
+                          : ROUTIC_COLORS.COOL_GRAY,
+                        fontWeight: 600,
+                      }}
+                    >
+                      <CheckCircleOutlined /> Approve (All Documents Verified)
                     </span>
                   ),
                   value: 'APPROVED',
-                },
-                {
-                  label: (
-                    <span style={{ color: ROUTIC_COLORS.BRIGHT_ORANGE, fontWeight: 600 }}>
-                      <CloseCircleOutlined /> Reject
-                    </span>
-                  ),
-                  value: 'REJECTED',
+                  disabled: !docSummary.canFullyApprove,
                 },
                 {
                   label: (
                     <span style={{ color: ROUTIC_COLORS.GOLDEN_AMBER, fontWeight: 600 }}>
-                      <ExclamationCircleOutlined /> Retry Required
+                      <ExclamationCircleOutlined /> Retry Required (Partial Re-upload)
                     </span>
                   ),
                   value: 'RETRY_REQUIRED',
+                },
+                {
+                  label: (
+                    <span style={{ color: secondaryInk, fontWeight: 600 }}>
+                      <ClockCircleOutlined /> Keep Pending (In Review)
+                    </span>
+                  ),
+                  value: 'PENDING',
+                },
+                {
+                  label: (
+                    <span style={{ color: ROUTIC_COLORS.BRIGHT_ORANGE, fontWeight: 600 }}>
+                      <CloseCircleOutlined /> Reject Entire Case
+                    </span>
+                  ),
+                  value: 'REJECTED',
                 },
               ]}
             />
@@ -449,12 +754,15 @@ export const VerificationDetailPage: React.FC = () => {
               { min: 5, message: 'Decision reason must be at least 5 characters long' },
             ]}
           >
-            <Input placeholder="e.g., Valid driver’s license verified on FRSC / NIID Portal" />
+            <TextArea
+              rows={2}
+              placeholder="e.g., NIN_SLIP approved; please re-upload a clearer DRIVERS_LICENSE_FRONT."
+            />
           </Form.Item>
 
           <Form.Item name="reviewNotes" label="Internal Review Notes (Not Customer Visible)">
             <TextArea
-              rows={3}
+              rows={2}
               placeholder="Private notes for the compliance audit trail"
             />
           </Form.Item>

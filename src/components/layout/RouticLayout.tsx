@@ -1,17 +1,5 @@
 import React, { useState } from 'react';
-import {
-  Layout,
-  Menu,
-  Button,
-  Space,
-  Typography,
-  Tag,
-  Tooltip,
-  Segmented,
-  Drawer,
-  Dropdown,
-  Grid,
-} from 'antd';
+import { Layout, Menu, Button, Space, Typography, Tag, Tooltip, Segmented } from 'antd';
 import {
   DashboardOutlined,
   SafetyCertificateOutlined,
@@ -37,7 +25,6 @@ import { ROUTIC_FONTS } from '../../theme/antdTheme';
 
 const { Header, Sider, Content } = Layout;
 const { Text } = Typography;
-const { useBreakpoint } = Grid;
 
 const getPageHeading = (pathname: string): string => {
   if (pathname === '/') return 'Operations Overview';
@@ -71,15 +58,11 @@ export const RouticLayout: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const [collapsed, setCollapsed] = useState(false);
-  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useUser();
   const { mode, toggleTheme, tableDensity, setTableDensity } = useRouticTheme();
-  const screens = useBreakpoint();
 
-  const isDesktop = screens.lg !== false;
-  const isTabletOrAbove = screens.md !== false;
   const isLight = mode === 'light';
   const activeHeading = getPageHeading(location.pathname);
 
@@ -202,225 +185,141 @@ export const RouticLayout: React.FC<{ children: React.ReactNode }> = ({
     },
   ];
 
-  const renderBrandMasthead = (isCollapsed: boolean) => (
-    <div
-      onClick={() => {
-        navigate('/');
-        setMobileDrawerOpen(false);
-      }}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          navigate('/');
-          setMobileDrawerOpen(false);
-        }
-      }}
-      style={{
-        height: 72,
-        display: 'flex',
-        alignItems: 'center',
-        padding: '0 22px',
-        gap: 12,
-        cursor: 'pointer',
-        borderBottom: `1px solid ${
-          isLight ? ROUTIC_COLORS.MIDNIGHT_BLUE : ROUTIC_COLORS.ROYAL_NAVY
-        }`,
-      }}
-    >
-      <div
-        style={{
-          width: 36,
-          height: 36,
-          minWidth: 36,
-          borderRadius: 10,
-          backgroundColor: ROUTIC_COLORS.BRIGHT_ORANGE,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontFamily: ROUTIC_FONTS.DISPLAY,
-          fontWeight: 600,
-          fontSize: 20,
-          color: ROUTIC_COLORS.WARM_PARCHMENT,
-          boxShadow: '0 3px 10px rgba(255, 91, 26, 0.35)',
-        }}
-      >
-        R
-      </div>
-      {!isCollapsed && (
-        <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.15 }}>
-          <span
-            style={{
-              fontFamily: ROUTIC_FONTS.DISPLAY,
-              color: ROUTIC_COLORS.WARM_PARCHMENT,
-              fontWeight: 600,
-              fontSize: 20,
-              letterSpacing: '-0.02em',
-            }}
-          >
-            Routic
-          </span>
-          <span
-            style={{
-              fontFamily: ROUTIC_FONTS.DISPLAY,
-              fontStyle: 'italic',
-              color: ROUTIC_COLORS.MUTED_LAVENDER,
-              fontSize: 11,
-              marginTop: 2,
-            }}
-          >
-            Operations Ledger
-          </span>
-        </div>
-      )}
-    </div>
-  );
-
-  const renderNavigationMenu = () => (
-    <Menu
-      theme="dark"
-      mode="inline"
-      selectedKeys={[getSelectedMenuKey(location.pathname)]}
-      items={menuItems}
-      onClick={({ key }) => {
-        if (!key.startsWith('divider') && !key.endsWith('-group')) {
-          navigate(key);
-          setMobileDrawerOpen(false);
-        }
-      }}
-      style={{
-        background: 'transparent',
-        marginTop: 12,
-        paddingBottom: 24,
-        borderRight: 'none',
-      }}
-    />
-  );
-
-  const densityMenuItems = [
-    { key: 'small', label: 'Compact Rows' },
-    { key: 'middle', label: 'Default Rows' },
-    { key: 'large', label: 'Relaxed Rows' },
-  ];
-
   return (
     <Layout style={{ minHeight: '100vh' }}>
-      {/* Desktop Persistent Sidebar */}
-      {isDesktop && (
-        <Sider
-          collapsible
-          collapsed={collapsed}
-          onCollapse={(val) => setCollapsed(val)}
-          trigger={null}
-          width={260}
-          style={{
-            background: isLight ? ROUTIC_COLORS.DEEP_NAVY : ROUTIC_COLORS.DARK_NAVY,
-            borderRight: `1px solid ${
-              isLight ? ROUTIC_COLORS.MIDNIGHT_BLUE : ROUTIC_COLORS.ROYAL_NAVY
+      <Sider
+        collapsible
+        collapsed={collapsed}
+        onCollapse={(val) => setCollapsed(val)}
+        trigger={null}
+        width={260}
+        style={{
+          background: isLight ? ROUTIC_COLORS.DEEP_NAVY : ROUTIC_COLORS.DARK_NAVY,
+          borderRight: `1px solid ${isLight ? ROUTIC_COLORS.MIDNIGHT_BLUE : ROUTIC_COLORS.ROYAL_NAVY
             }`,
+        }}
+      >
+        {/* Brand Masthead */}
+        <div
+          onClick={() => navigate('/')}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') navigate('/');
+          }}
+          style={{
+            height: 72,
+            display: 'flex',
+            alignItems: 'center',
+            padding: collapsed ? '0 22px' : '0 22px',
+            gap: 12,
+            cursor: 'pointer',
+            borderBottom: `1px solid ${isLight ? ROUTIC_COLORS.MIDNIGHT_BLUE : ROUTIC_COLORS.ROYAL_NAVY
+              }`,
           }}
         >
-          {renderBrandMasthead(collapsed)}
-          {renderNavigationMenu()}
-        </Sider>
-      )}
+          <div
+            style={{
+              width: 36,
+              height: 36,
+              minWidth: 36,
+              borderRadius: 10,
+              backgroundColor: ROUTIC_COLORS.BRIGHT_ORANGE,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontFamily: ROUTIC_FONTS.DISPLAY,
+              fontWeight: 600,
+              fontSize: 20,
+              color: ROUTIC_COLORS.WARM_PARCHMENT,
+              boxShadow: '0 3px 10px rgba(255, 91, 26, 0.35)',
+            }}
+          >
+            R
+          </div>
+          {!collapsed && (
+            <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.15 }}>
+              <span
+                style={{
+                  fontFamily: ROUTIC_FONTS.DISPLAY,
+                  color: ROUTIC_COLORS.WARM_PARCHMENT,
+                  fontWeight: 600,
+                  fontSize: 20,
+                  letterSpacing: '-0.02em',
+                }}
+              >
+                Routic
+              </span>
+              <span
+                style={{
+                  fontFamily: ROUTIC_FONTS.DISPLAY,
+                  fontStyle: 'italic',
+                  color: ROUTIC_COLORS.MUTED_LAVENDER,
+                  fontSize: 11,
+                  marginTop: 2,
+                }}
+              >
+                Operations Ledger
+              </span>
+            </div>
+          )}
+        </div>
 
-      {/* Mobile / Tablet Slide-out Navigation Drawer */}
-      {!isDesktop && (
-        <Drawer
-          placement="left"
-          open={mobileDrawerOpen}
-          onClose={() => setMobileDrawerOpen(false)}
-          width={268}
-          closable={false}
-          styles={{
-            body: {
-              padding: 0,
-              background: isLight ? ROUTIC_COLORS.DEEP_NAVY : ROUTIC_COLORS.DARK_NAVY,
-            },
+        {/* Navigation Menu */}
+        <Menu
+          theme="dark"
+          mode="inline"
+          selectedKeys={[getSelectedMenuKey(location.pathname)]}
+          items={menuItems}
+          onClick={({ key }) => {
+            if (!key.startsWith('divider') && !key.endsWith('-group')) {
+              navigate(key);
+            }
           }}
-        >
-          {renderBrandMasthead(false)}
-          {renderNavigationMenu()}
-        </Drawer>
-      )}
+          style={{
+            background: 'transparent',
+            marginTop: 12,
+            paddingBottom: 24,
+            borderRight: 'none',
+          }}
+        />
+      </Sider>
 
       <Layout
         style={{
           background: isLight ? ROUTIC_COLORS.WARM_PARCHMENT : ROUTIC_COLORS.DARK_NAVY,
-          minWidth: 0,
         }}
       >
         {/* Top Editorial Header */}
         <Header
           style={{
-            padding: isDesktop ? '0 28px' : '0 16px',
+            padding: '0 28px',
             background: isLight ? ROUTIC_COLORS.CREAM_SURFACE : ROUTIC_COLORS.DEEP_NAVY,
-            borderBottom: `1px solid ${
-              isLight ? ROUTIC_COLORS.WARM_STONE : ROUTIC_COLORS.ROYAL_NAVY
-            }`,
+            borderBottom: `1px solid ${isLight ? ROUTIC_COLORS.WARM_STONE : ROUTIC_COLORS.ROYAL_NAVY
+              }`,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: 12,
-            height: isDesktop ? 72 : 64,
-            lineHeight: 'normal',
+            height: 72,
           }}
         >
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: isDesktop ? 16 : 10,
-              minWidth: 0,
-              flex: 1,
-            }}
-          >
+          <Space direction="horizontal" size={16} align="center">
             <Button
               type="text"
-              aria-label={
-                isDesktop
-                  ? collapsed
-                    ? 'Expand sidebar'
-                    : 'Collapse sidebar'
-                  : 'Open navigation menu'
-              }
-              icon={
-                isDesktop ? (
-                  collapsed ? (
-                    <MenuUnfoldOutlined />
-                  ) : (
-                    <MenuFoldOutlined />
-                  )
-                ) : (
-                  <MenuUnfoldOutlined />
-                )
-              }
-              onClick={() =>
-                isDesktop ? setCollapsed(!collapsed) : setMobileDrawerOpen(true)
-              }
+              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+              onClick={() => setCollapsed(!collapsed)}
               style={{
                 fontSize: 16,
-                flexShrink: 0,
                 color: isLight ? ROUTIC_COLORS.CHARCOAL_INK : ROUTIC_COLORS.WARM_PARCHMENT,
               }}
             />
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                lineHeight: 1.2,
-                minWidth: 0,
-              }}
-            >
+            <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
               <span
                 className="routic-eyebrow"
                 style={{
                   color: isLight ? ROUTIC_COLORS.SLATE_GRAY : ROUTIC_COLORS.MUTED_LAVENDER,
                   fontSize: 10,
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
                 }}
               >
                 Marketplace Governance
@@ -429,77 +328,43 @@ export const RouticLayout: React.FC<{ children: React.ReactNode }> = ({
                 style={{
                   fontFamily: ROUTIC_FONTS.DISPLAY,
                   fontWeight: 600,
-                  fontSize: isDesktop ? 18 : 16,
+                  fontSize: 18,
                   letterSpacing: '-0.02em',
                   color: isLight ? ROUTIC_COLORS.CHARCOAL_INK : ROUTIC_COLORS.WARM_PARCHMENT,
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
                 }}
               >
                 {activeHeading}
               </span>
             </div>
-          </div>
+          </Space>
 
-          <Space
-            direction="horizontal"
-            size={isDesktop ? 14 : 8}
-            align="center"
-            style={{ flexShrink: 0 }}
-          >
-            {/* Table Density Control: Full Segmented on Desktop, Compact Dropdown on smaller viewports */}
-            {isDesktop ? (
-              <Tooltip title="Adjust table row density across queues">
-                <Space size={6} align="center">
-                  <ColumnHeightOutlined
-                    style={{
-                      color: isLight ? ROUTIC_COLORS.SLATE_GRAY : ROUTIC_COLORS.MUTED_LAVENDER,
-                      fontSize: 13,
-                    }}
-                  />
-                  <Segmented<TableDensity>
-                    size="small"
-                    value={tableDensity}
-                    onChange={(val) => setTableDensity(val)}
-                    options={[
-                      { label: 'Compact', value: 'small' },
-                      { label: 'Default', value: 'middle' },
-                      { label: 'Relaxed', value: 'large' },
-                    ]}
-                    style={{
-                      backgroundColor: isLight
-                        ? ROUTIC_COLORS.WARM_PARCHMENT
-                        : ROUTIC_COLORS.MIDNIGHT_BLUE,
-                    }}
-                  />
-                </Space>
-              </Tooltip>
-            ) : (
-              <Dropdown
-                menu={{
-                  items: densityMenuItems,
-                  selectedKeys: [tableDensity],
-                  onClick: ({ key }) => setTableDensity(key as TableDensity),
-                }}
-                trigger={['click']}
-              >
-                <Button
-                  size="small"
-                  icon={<ColumnHeightOutlined />}
-                  aria-label="Table density"
+          <Space direction="horizontal" size={14} align="center">
+            {/* Table Density Control */}
+            <Tooltip title="Adjust table row density across queues">
+              <Space size={6} align="center">
+                <ColumnHeightOutlined
                   style={{
-                    backgroundColor: isLight
-                      ? ROUTIC_COLORS.WARM_IVORY
-                      : ROUTIC_COLORS.MIDNIGHT_BLUE,
-                    borderColor: isLight
-                      ? ROUTIC_COLORS.SAND_RULE
-                      : ROUTIC_COLORS.ROYAL_NAVY,
-                    color: isLight ? ROUTIC_COLORS.CHARCOAL_INK : ROUTIC_COLORS.WARM_PARCHMENT,
+                    color: isLight ? ROUTIC_COLORS.SLATE_GRAY : ROUTIC_COLORS.MUTED_LAVENDER,
+                    fontSize: 13,
                   }}
                 />
-              </Dropdown>
-            )}
+                <Segmented<TableDensity>
+                  size="small"
+                  value={tableDensity}
+                  onChange={(val) => setTableDensity(val)}
+                  options={[
+                    { label: 'Compact', value: 'small' },
+                    { label: 'Default', value: 'middle' },
+                    { label: 'Relaxed', value: 'large' },
+                  ]}
+                  style={{
+                    backgroundColor: isLight
+                      ? ROUTIC_COLORS.WARM_PARCHMENT
+                      : ROUTIC_COLORS.MIDNIGHT_BLUE,
+                  }}
+                />
+              </Space>
+            </Tooltip>
 
             {/* Theme Toggle Button */}
             <Tooltip
@@ -509,7 +374,7 @@ export const RouticLayout: React.FC<{ children: React.ReactNode }> = ({
             >
               <Button
                 type="default"
-                shape={isTabletOrAbove ? 'round' : 'circle'}
+                shape="round"
                 size="small"
                 icon={
                   isLight ? (
@@ -531,46 +396,40 @@ export const RouticLayout: React.FC<{ children: React.ReactNode }> = ({
                   fontWeight: 500,
                 }}
               >
-                {isTabletOrAbove ? (isLight ? 'Parchment' : 'Navy') : null}
+                {isLight ? 'Parchment' : 'Navy'}
               </Button>
             </Tooltip>
 
             {/* Admin Role Pill */}
-            {isTabletOrAbove && (
-              <Tag
-                style={{
-                  backgroundColor: ROUTIC_COLORS.DEEP_NAVY,
-                  color: ROUTIC_COLORS.WARM_PARCHMENT,
-                  border: `1px solid ${ROUTIC_COLORS.ROYAL_NAVY}`,
-                  fontWeight: 600,
-                  fontSize: 11,
-                  letterSpacing: '0.06em',
-                  padding: '2px 10px',
-                  borderRadius: 999,
-                  marginInlineEnd: 0,
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                ADMIN
-              </Tag>
-            )}
+            <Tag
+              style={{
+                backgroundColor: ROUTIC_COLORS.DEEP_NAVY,
+                color: ROUTIC_COLORS.WARM_PARCHMENT,
+                border: `1px solid ${ROUTIC_COLORS.ROYAL_NAVY}`,
+                fontWeight: 600,
+                fontSize: 11,
+                letterSpacing: '0.06em',
+                padding: '2px 10px',
+                borderRadius: 999,
+                marginInlineEnd: 0,
+              }}
+            >
+              ADMIN
+            </Tag>
 
             {/* Clerk User Button */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              {isTabletOrAbove && (
-                <Text
-                  style={{
-                    fontSize: 13,
-                    fontWeight: 500,
-                    whiteSpace: 'nowrap',
-                    color: isLight
-                      ? ROUTIC_COLORS.CHARCOAL_INK
-                      : ROUTIC_COLORS.WARM_PARCHMENT,
-                  }}
-                >
-                  {user?.fullName || user?.firstName || 'Administrator'}
-                </Text>
-              )}
+              <Text
+                style={{
+                  fontSize: 13,
+                  fontWeight: 500,
+                  color: isLight
+                    ? ROUTIC_COLORS.CHARCOAL_INK
+                    : ROUTIC_COLORS.WARM_PARCHMENT,
+                }}
+              >
+                {user?.fullName || user?.firstName || 'Administrator'}
+              </Text>
               <UserButton afterSignOutUrl="/login" />
             </div>
           </Space>
@@ -579,7 +438,7 @@ export const RouticLayout: React.FC<{ children: React.ReactNode }> = ({
         {/* Content Area */}
         <Content
           style={{
-            margin: isDesktop ? '28px 28px 0' : '16px 16px 0',
+            margin: '28px 28px 0',
             overflow: 'initial',
             minHeight: 'calc(100vh - 140px)',
           }}
@@ -591,12 +450,11 @@ export const RouticLayout: React.FC<{ children: React.ReactNode }> = ({
         <footer
           style={{
             textAlign: 'center',
-            padding: isDesktop ? '20px 28px 24px' : '16px 16px 20px',
+            padding: '20px 28px 24px',
             color: isLight ? ROUTIC_COLORS.SLATE_GRAY : ROUTIC_COLORS.MUTED_LAVENDER,
             fontSize: 12,
-            borderTop: `1px solid ${
-              isLight ? ROUTIC_COLORS.WARM_STONE : ROUTIC_COLORS.MIDNIGHT_BLUE
-            }`,
+            borderTop: `1px solid ${isLight ? ROUTIC_COLORS.WARM_STONE : ROUTIC_COLORS.MIDNIGHT_BLUE
+              }`,
             marginTop: 32,
           }}
         >

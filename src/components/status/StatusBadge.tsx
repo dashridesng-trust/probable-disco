@@ -45,7 +45,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, text }) => {
           icon={<CheckCircleOutlined />}
           style={{
             backgroundColor: ROUTIC_COLORS.DEEP_NAVY,
-            color: ROUTIC_COLORS.WARM_PARCHMENT,
+            color: ROUTIC_COLORS.WHITE,
             borderColor: ROUTIC_COLORS.ROYAL_NAVY,
             fontWeight: 600,
           }}
@@ -82,9 +82,9 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, text }) => {
           icon={<SyncOutlined spin />}
           style={{
             backgroundColor: ROUTIC_COLORS.GOLDEN_AMBER,
-            color: ROUTIC_COLORS.CHARCOAL_INK,
+            color: ROUTIC_COLORS.DEEP_NAVY,
             borderColor: ROUTIC_COLORS.GOLDEN_AMBER,
-            fontWeight: 600,
+            fontWeight: 700,
           }}
         >
           {label}
@@ -99,7 +99,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, text }) => {
           icon={<CloseCircleOutlined />}
           style={{
             backgroundColor: ROUTIC_COLORS.BRIGHT_ORANGE,
-            color: ROUTIC_COLORS.WARM_PARCHMENT,
+            color: ROUTIC_COLORS.WHITE,
             borderColor: ROUTIC_COLORS.BRIGHT_ORANGE,
             fontWeight: 600,
           }}
@@ -118,7 +118,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, text }) => {
             backgroundColor: ROUTIC_COLORS.DARK_NAVY,
             color: ROUTIC_COLORS.BRIGHT_ORANGE,
             borderColor: ROUTIC_COLORS.BRIGHT_ORANGE,
-            fontWeight: 600,
+            fontWeight: 700,
           }}
         >
           {label}
@@ -130,9 +130,9 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, text }) => {
         <Tag
           icon={<ExclamationCircleOutlined />}
           style={{
-            backgroundColor: ROUTIC_COLORS.CREAM_SURFACE,
+            backgroundColor: ROUTIC_COLORS.FRAME_BACKGROUND_GRAY,
             color: ROUTIC_COLORS.SLATE_GRAY,
-            borderColor: ROUTIC_COLORS.WARM_STONE,
+            borderColor: ROUTIC_COLORS.LIGHT_BLUE_GRAY,
             fontWeight: 500,
           }}
         >

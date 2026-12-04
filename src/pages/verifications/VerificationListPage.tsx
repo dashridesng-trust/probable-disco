@@ -10,7 +10,6 @@ import {
   Radio,
   Pagination,
   App,
-  Grid,
 } from 'antd';
 import {
   EyeOutlined,
@@ -26,7 +25,6 @@ import { ROUTIC_COLORS } from '../../theme/colors';
 import { useRouticTheme } from '../../theme/ThemeContext';
 
 const { Title, Text, Paragraph } = Typography;
-const { useBreakpoint } = Grid;
 
 export interface VerificationItem {
   _id: string;
@@ -48,13 +46,13 @@ export interface VerificationItem {
   } | string;
   applicantType: 'INDIVIDUAL' | 'CORPORATE';
   status:
-    | 'NOT_STARTED'
-    | 'PENDING'
-    | 'APPROVED'
-    | 'REJECTED'
-    | 'RETRY_REQUIRED'
-    | 'EXPIRED'
-    | 'REVERIFICATION_REQUIRED';
+  | 'NOT_STARTED'
+  | 'PENDING'
+  | 'APPROVED'
+  | 'REJECTED'
+  | 'RETRY_REQUIRED'
+  | 'EXPIRED'
+  | 'REVERIFICATION_REQUIRED';
   documents: Array<{
     type: string;
     url: string;
@@ -68,8 +66,6 @@ export const VerificationListPage: React.FC = () => {
   const navigate = useNavigate();
   const { mode, tableDensity } = useRouticTheme();
   const { message } = App.useApp();
-  const screens = useBreakpoint();
-  const isMobile = screens.sm === false;
   const isLight = mode === 'light';
 
   const primaryInk = isLight ? ROUTIC_COLORS.CHARCOAL_INK : ROUTIC_COLORS.WARM_PARCHMENT;
@@ -218,8 +214,8 @@ export const VerificationListPage: React.FC = () => {
             <Text strong style={{ color: primaryInk, display: 'block' }}>
               {applicant
                 ? `${applicant.firstName || ''} ${applicant.lastName || ''}`.trim() ||
-                  applicant.email ||
-                  'Registered User'
+                applicant.email ||
+                'Registered User'
                 : 'Registered User'}
             </Text>
             <Text style={{ fontSize: 12, color: secondaryInk }}>
@@ -258,7 +254,7 @@ export const VerificationListPage: React.FC = () => {
       dataIndex: 'createdAt',
       key: 'createdAt',
       render: (date: string) => (
-        <Text className="routic-numeral" style={{ color: secondaryInk, whiteSpace: 'nowrap' }}>
+        <Text className="routic-numeral" style={{ color: secondaryInk }}>
           {dayjs(date).format('YYYY-MM-DD HH:mm')}
         </Text>
       ),
@@ -278,7 +274,6 @@ export const VerificationListPage: React.FC = () => {
             borderColor: ROUTIC_COLORS.BRIGHT_ORANGE,
             color: ROUTIC_COLORS.WARM_PARCHMENT,
             fontWeight: 600,
-            whiteSpace: 'nowrap',
           }}
         >
           Inspect &amp; Review
@@ -387,7 +382,7 @@ export const VerificationListPage: React.FC = () => {
                 setStatusFilter(val);
                 setPage(1);
               }}
-              style={{ width: isMobile ? '100%' : 190, minWidth: 165 }}
+              style={{ width: 190 }}
               options={[
                 { label: 'All Statuses', value: 'ALL' },
                 { label: 'Pending Review', value: 'PENDING' },
@@ -410,7 +405,6 @@ export const VerificationListPage: React.FC = () => {
           dataSource={data}
           loading={loading}
           pagination={false}
-          scroll={{ x: 'max-content' }}
           locale={{
             emptyText: (
               <div style={{ padding: '40px 0', textAlign: 'center' }}>

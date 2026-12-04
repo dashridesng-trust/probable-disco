@@ -32,7 +32,6 @@ export const ReasonCaptureModal: React.FC<ReasonCaptureModalProps> = ({
   const [form] = Form.useForm();
   const { mode } = useRouticTheme();
   const isLight = mode === 'light';
-  const primaryInk = isLight ? ROUTIC_COLORS.CHARCOAL_INK : ROUTIC_COLORS.WARM_PARCHMENT;
 
   const handleOk = async () => {
     try {
@@ -59,16 +58,8 @@ export const ReasonCaptureModal: React.FC<ReasonCaptureModalProps> = ({
         danger,
         loading: confirmLoading,
         style: danger
-          ? {
-              backgroundColor: ROUTIC_COLORS.BRIGHT_ORANGE,
-              borderColor: ROUTIC_COLORS.BRIGHT_ORANGE,
-              color: ROUTIC_COLORS.WARM_PARCHMENT,
-            }
-          : {
-              backgroundColor: ROUTIC_COLORS.DEEP_NAVY,
-              borderColor: ROUTIC_COLORS.ROYAL_NAVY,
-              color: ROUTIC_COLORS.WARM_PARCHMENT,
-            },
+          ? { backgroundColor: ROUTIC_COLORS.BRIGHT_ORANGE, borderColor: ROUTIC_COLORS.BRIGHT_ORANGE }
+          : { backgroundColor: ROUTIC_COLORS.DEEP_NAVY, borderColor: ROUTIC_COLORS.ROYAL_NAVY },
       }}
       onOk={handleOk}
       onCancel={handleClose}
@@ -80,11 +71,11 @@ export const ReasonCaptureModal: React.FC<ReasonCaptureModalProps> = ({
           icon={<ExclamationCircleOutlined />}
           type="warning"
           message="Administrative Audit Requirement"
-          description={`You are about to execute “${actionName}” on: ${targetDescription}. Every administrative mutation is permanently recorded in the append-only audit ledger with your Clerk Admin ID, timestamp, and this mandatory reason.`}
+          description={`You are about to execute "${actionName}" on: ${targetDescription}. Every administrative mutation is permanently recorded in the append-only audit ledger with your Clerk Admin ID, timestamp, and this mandatory reason.`}
           style={{
-            backgroundColor: isLight ? ROUTIC_COLORS.CREAM_SURFACE : ROUTIC_COLORS.DARK_NAVY,
-            borderColor: isLight ? ROUTIC_COLORS.WARM_STONE : ROUTIC_COLORS.ROYAL_NAVY,
-            borderRadius: 10,
+            backgroundColor: isLight ? ROUTIC_COLORS.OFF_WHITE_GRAY : ROUTIC_COLORS.DARK_NAVY,
+            borderColor: isLight ? ROUTIC_COLORS.LIGHT_BLUE_GRAY : ROUTIC_COLORS.ROYAL_NAVY,
+            borderRadius: 8,
           }}
         />
       </div>
@@ -93,7 +84,7 @@ export const ReasonCaptureModal: React.FC<ReasonCaptureModalProps> = ({
         <Form.Item
           name="reason"
           label={
-            <Text strong style={{ color: primaryInk }}>
+            <Text strong style={{ color: isLight ? ROUTIC_COLORS.DEEP_NAVY : ROUTIC_COLORS.WHITE }}>
               Mandatory Action Reason
             </Text>
           }
