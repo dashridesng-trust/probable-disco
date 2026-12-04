@@ -24,7 +24,7 @@ import {
   EnvironmentOutlined,
   DollarOutlined,
 } from '@ant-design/icons';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { apiClient } from '../../api/client';
 import { ROUTIC_COLORS } from '../../theme/colors';
@@ -36,6 +36,8 @@ const { TextArea } = Input;
 export const VehicleDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
+  const stateVehicle = (location.state as { vehicle?: any } | null)?.vehicle ?? null;
   const { mode } = useRouticTheme();
   const { message } = App.useApp();
   const isLight = mode === 'light';
@@ -45,33 +47,55 @@ export const VehicleDetailPage: React.FC = () => {
   const cardSurface = isLight ? ROUTIC_COLORS.WARM_IVORY : ROUTIC_COLORS.DEEP_NAVY;
   const cardBorder = isLight ? ROUTIC_COLORS.WARM_STONE : ROUTIC_COLORS.ROYAL_NAVY;
 
-  const [loading, setLoading] = useState(true);
-  const [data, setData] = useState<any>(null);
+  const [loading, setLoading] = useState(!stateVehicle);
+  const [data, setData] = useState<any>(stateVehicle);
   const [isReviewModalVisible, setIsReviewModalVisible] = useState(false);
   const [submittingReview, setSubmittingReview] = useState(false);
   const [form] = Form.useForm();
 
-  const fetchDetail = useCallback(async () => {
+  const fetchDetail = useCallback(async (forceNetwork = false) => {
     if (!id) return;
+    if (!forceNetwork && stateVehicle && stateVehicle._id === id) {
+      setData(stateVehicle);
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     try {
-      const res = await apiClient.get(`/vehicles/${id}`);
-      if (res.data?.success) {
+      const res = await apiClient.get(`/vehicles/admin/${id}`);
+      if (res.data?.success && res.data.data) {
         setData(res.data.data);
+        return;
       }
-    } catch (err: unknown) {
-      const errorMsg =
-        err && typeof err === 'object' && 'message' in err
-          ? String((err as { message: string }).message)
-          : 'Failed to load vehicle details';
-      message.error(errorMsg);
+    } catch {
+      // Fallback to admin queue lookup if /vehicles/admin/:id is not yet deployed
+      try {
+        const queueRes = await apiClient.get('/vehicles/admin/queue', {
+          params: { page: 1, limit: 50 },
+        });
+        const list = queueRes.data?.vehicles ?? queueRes.data?.data ?? [];
+        const match = Array.isArray(list)
+          ? list.find((v: any) => v._id === id || v.id === id)
+          : null;
+        if (match) {
+          setData(match);
+          return;
+        }
+      } catch (err: unknown) {
+        const errorMsg =
+          err && typeof err === 'object' && 'message' in err
+            ? String((err as { message: string }).message)
+            : 'Failed to load vehicle details';
+        message.error(errorMsg);
+      }
     } finally {
       setLoading(false);
     }
-  }, [id, message]);
+  }, [id, stateVehicle, message]);
 
   useEffect(() => {
-    fetchDetail();
+    fetchDetail(false);
   }, [fetchDetail]);
 
   const handleReviewSubmit = async (values: any) => {
@@ -96,7 +120,11 @@ export const VehicleDetailPage: React.FC = () => {
         message.success('Vehicle listing adjudicated successfully.');
         setIsReviewModalVisible(false);
         form.resetFields();
-        fetchDetail();
+        if (res.data.data) {
+          setData(res.data.data);
+        } else {
+          fetchDetail(true);
+        }
       }
     } catch (err: unknown) {
       const errorMsg =
