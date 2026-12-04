@@ -62,7 +62,7 @@ export const DashboardPage: React.FC = () => {
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
         <Col xs={24} sm={12} lg={6}>
           <Card
-            bordered
+            variant="outlined"
             style={{
               borderRadius: 12,
               backgroundColor: isLight ? ROUTIC_COLORS.WHITE : ROUTIC_COLORS.DEEP_NAVY,
@@ -123,7 +123,7 @@ export const DashboardPage: React.FC = () => {
 
         <Col xs={24} sm={12} lg={6}>
           <Card
-            bordered
+            variant="outlined"
             style={{
               borderRadius: 12,
               backgroundColor: isLight ? ROUTIC_COLORS.WHITE : ROUTIC_COLORS.DEEP_NAVY,
@@ -184,7 +184,7 @@ export const DashboardPage: React.FC = () => {
 
         <Col xs={24} sm={12} lg={6}>
           <Card
-            bordered
+            variant="outlined"
             style={{
               borderRadius: 12,
               backgroundColor: isLight ? ROUTIC_COLORS.WHITE : ROUTIC_COLORS.DEEP_NAVY,
@@ -227,7 +227,7 @@ export const DashboardPage: React.FC = () => {
 
         <Col xs={24} sm={12} lg={6}>
           <Card
-            bordered
+            variant="outlined"
             style={{
               borderRadius: 12,
               backgroundColor: isLight ? ROUTIC_COLORS.WHITE : ROUTIC_COLORS.DEEP_NAVY,
@@ -286,7 +286,7 @@ export const DashboardPage: React.FC = () => {
                 </span>
               </Space>
             }
-            bordered
+            variant="outlined"
             style={{
               borderRadius: 12,
               backgroundColor: isLight ? ROUTIC_COLORS.WHITE : ROUTIC_COLORS.DEEP_NAVY,
@@ -334,7 +334,7 @@ export const DashboardPage: React.FC = () => {
                 </span>
               </Space>
             }
-            bordered
+            variant="outlined"
             style={{
               borderRadius: 12,
               backgroundColor: isLight ? ROUTIC_COLORS.WHITE : ROUTIC_COLORS.DEEP_NAVY,

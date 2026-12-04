@@ -9,7 +9,7 @@ import {
   Typography,
   Radio,
   Pagination,
-  message,
+  App,
 } from 'antd';
 import {
   EyeOutlined,
@@ -65,6 +65,7 @@ export interface VerificationItem {
 export const VerificationListPage: React.FC = () => {
   const navigate = useNavigate();
   const { mode, tableDensity } = useRouticTheme();
+  const { message } = App.useApp();
   const isLight = mode === 'light';
 
   const [loading, setLoading] = useState(false);
@@ -103,7 +104,7 @@ export const VerificationListPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [page, limit, targetType, statusFilter]);
+  }, [page, limit, targetType, statusFilter, message]);
 
   useEffect(() => {
     fetchCases();
@@ -312,7 +313,7 @@ export const VerificationListPage: React.FC = () => {
       </div>
 
       <Card
-        bordered
+        variant="outlined"
         style={{
           borderRadius: 12,
           backgroundColor: isLight ? ROUTIC_COLORS.WHITE : ROUTIC_COLORS.DEEP_NAVY,

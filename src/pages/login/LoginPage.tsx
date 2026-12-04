@@ -127,7 +127,7 @@ export const LoginPage: React.FC = () => {
           maxWidth: 480,
           textAlign: 'center',
         }}
-        bodyStyle={{ padding: 24 }}
+        styles={{ body: { padding: 24 } }}
       >
         {!isLoaded ? (
           <div style={{ padding: 48 }}>

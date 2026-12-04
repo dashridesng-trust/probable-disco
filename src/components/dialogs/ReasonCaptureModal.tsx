@@ -63,7 +63,7 @@ export const ReasonCaptureModal: React.FC<ReasonCaptureModalProps> = ({
       }}
       onOk={handleOk}
       onCancel={handleClose}
-      destroyOnClose
+      destroyOnHidden
     >
       <div style={{ marginBottom: 16 }}>
         <Alert

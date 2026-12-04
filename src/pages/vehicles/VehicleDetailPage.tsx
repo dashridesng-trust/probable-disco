@@ -14,7 +14,7 @@ import {
   InputNumber,
   Radio,
   Image,
-  message,
+  App,
 } from 'antd';
 import {
   ArrowLeftOutlined,
@@ -37,6 +37,7 @@ export const VehicleDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { mode } = useRouticTheme();
+  const { message } = App.useApp();
   const isLight = mode === 'light';
 
   const [loading, setLoading] = useState(true);
@@ -62,7 +63,7 @@ export const VehicleDetailPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [id]);
+  }, [id, message]);
 
   useEffect(() => {
     fetchDetail();
@@ -198,7 +199,7 @@ export const VehicleDetailPage: React.FC = () => {
                 Specifications & Pricing
               </span>
             }
-            bordered
+            variant="outlined"
             style={{
               borderRadius: 12,
               backgroundColor: isLight ? ROUTIC_COLORS.WHITE : ROUTIC_COLORS.DEEP_NAVY,
@@ -274,7 +275,7 @@ export const VehicleDetailPage: React.FC = () => {
                 </span>
               </Space>
             }
-            bordered
+            variant="outlined"
             style={{
               borderRadius: 12,
               backgroundColor: isLight ? ROUTIC_COLORS.WHITE : ROUTIC_COLORS.DEEP_NAVY,
@@ -310,7 +311,7 @@ export const VehicleDetailPage: React.FC = () => {
                 Inspection Media Gallery ({data.media?.length || 0} Photos)
               </span>
             }
-            bordered
+            variant="outlined"
             style={{
               borderRadius: 12,
               backgroundColor: isLight ? ROUTIC_COLORS.WHITE : ROUTIC_COLORS.DEEP_NAVY,
@@ -322,7 +323,7 @@ export const VehicleDetailPage: React.FC = () => {
                 <Col xs={24} sm={12} key={idx}>
                   <Card
                     size="small"
-                    bordered
+                    variant="outlined"
                     style={{
                       borderRadius: 8,
                       backgroundColor: isLight ? ROUTIC_COLORS.OFF_WHITE_GRAY : ROUTIC_COLORS.MIDNIGHT_BLUE,
@@ -383,7 +384,7 @@ export const VehicleDetailPage: React.FC = () => {
         open={isReviewModalVisible}
         onCancel={() => setIsReviewModalVisible(false)}
         footer={null}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form
           form={form}

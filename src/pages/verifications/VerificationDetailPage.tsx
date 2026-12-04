@@ -14,7 +14,7 @@ import {
   Select,
   DatePicker,
   Image,
-  message,
+  App,
   Divider,
 } from 'antd';
 import {
@@ -38,6 +38,7 @@ export const VerificationDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { mode } = useRouticTheme();
+  const { message } = App.useApp();
   const isLight = mode === 'light';
 
   const [loading, setLoading] = useState(true);
@@ -63,7 +64,7 @@ export const VerificationDetailPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [id]);
+  }, [id, message]);
 
   useEffect(() => {
     fetchDetail();
@@ -202,7 +203,7 @@ export const VerificationDetailPage: React.FC = () => {
                 Case Metadata
               </span>
             }
-            bordered
+            variant="outlined"
             style={{
               borderRadius: 12,
               backgroundColor: isLight ? ROUTIC_COLORS.WHITE : ROUTIC_COLORS.DEEP_NAVY,
@@ -286,7 +287,7 @@ export const VerificationDetailPage: React.FC = () => {
                   </span>
                 </Space>
               }
-              bordered
+              variant="outlined"
               style={{
                 borderRadius: 12,
                 backgroundColor: isLight ? ROUTIC_COLORS.WHITE : ROUTIC_COLORS.DEEP_NAVY,
@@ -323,7 +324,7 @@ export const VerificationDetailPage: React.FC = () => {
                 Submitted Document Gallery ({data.documents?.length || 0} Files)
               </span>
             }
-            bordered
+            variant="outlined"
             style={{
               borderRadius: 12,
               backgroundColor: isLight ? ROUTIC_COLORS.WHITE : ROUTIC_COLORS.DEEP_NAVY,
@@ -335,7 +336,7 @@ export const VerificationDetailPage: React.FC = () => {
                 <Col xs={24} sm={12} key={index}>
                   <Card
                     size="small"
-                    bordered
+                    variant="outlined"
                     style={{
                       borderRadius: 8,
                       backgroundColor: isLight ? ROUTIC_COLORS.OFF_WHITE_GRAY : ROUTIC_COLORS.MIDNIGHT_BLUE,
@@ -389,7 +390,7 @@ export const VerificationDetailPage: React.FC = () => {
         open={isReviewModalVisible}
         onCancel={() => setIsReviewModalVisible(false)}
         footer={null}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form
           form={form}

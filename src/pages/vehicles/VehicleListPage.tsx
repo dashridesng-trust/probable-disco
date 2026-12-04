@@ -8,7 +8,7 @@ import {
   Select,
   Typography,
   Pagination,
-  message,
+  App,
 } from 'antd';
 import {
   EyeOutlined,
@@ -72,6 +72,7 @@ export interface VehicleItem {
 export const VehicleListPage: React.FC = () => {
   const navigate = useNavigate();
   const { mode, tableDensity } = useRouticTheme();
+  const { message } = App.useApp();
   const isLight = mode === 'light';
 
   const [loading, setLoading] = useState(false);
@@ -110,7 +111,7 @@ export const VehicleListPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [page, limit, listingStatus, verificationStatus]);
+  }, [page, limit, listingStatus, verificationStatus, message]);
 
   useEffect(() => {
     fetchVehicles();
@@ -325,7 +326,7 @@ export const VehicleListPage: React.FC = () => {
       </div>
 
       <Card
-        bordered
+        variant="outlined"
         style={{
           borderRadius: 12,
           backgroundColor: isLight ? ROUTIC_COLORS.WHITE : ROUTIC_COLORS.DEEP_NAVY,
