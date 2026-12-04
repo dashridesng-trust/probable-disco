@@ -24,16 +24,30 @@ export const RouticThemeProvider: React.FC<{ children: React.ReactNode }> = ({
     return saved === 'dark' ? 'dark' : 'light';
   });
 
-  const [tableDensity, setTableDensity] = useState<TableDensity>('middle');
+  const [tableDensity, setTableDensity] = useState<TableDensity>(() => {
+    const saved = localStorage.getItem('routic_table_density');
+    if (saved === 'small' || saved === 'middle' || saved === 'large') {
+      return saved;
+    }
+    return 'middle';
+  });
 
   useEffect(() => {
     localStorage.setItem('routic_admin_theme', mode);
     document.documentElement.setAttribute('data-theme', mode);
     document.body.style.backgroundColor =
       mode === 'light'
-        ? ROUTIC_COLORS.FRAME_BACKGROUND_GRAY
+        ? ROUTIC_COLORS.WARM_PARCHMENT
         : ROUTIC_COLORS.DARK_NAVY;
+    document.body.style.color =
+      mode === 'light'
+        ? ROUTIC_COLORS.CHARCOAL_INK
+        : ROUTIC_COLORS.WARM_PARCHMENT;
   }, [mode]);
+
+  useEffect(() => {
+    localStorage.setItem('routic_table_density', tableDensity);
+  }, [tableDensity]);
 
   const toggleTheme = () => {
     setMode((prev) => (prev === 'light' ? 'dark' : 'light'));

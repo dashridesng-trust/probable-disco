@@ -3,6 +3,7 @@ import { Card, Result, Tag, Typography, Space, Divider, Row, Col } from 'antd';
 import { LockOutlined, ApiOutlined, CheckCircleOutlined, ClockCircleOutlined } from '@ant-design/icons';
 import { ROUTIC_COLORS } from '../../theme/colors';
 import { useRouticTheme } from '../../theme/ThemeContext';
+import { ROUTIC_FONTS } from '../../theme/antdTheme';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -28,14 +29,23 @@ export const GatedPhasePlaceholder: React.FC<GatedPhasePlaceholderProps> = ({
   const { mode } = useRouticTheme();
   const isLight = mode === 'light';
 
+  const primaryInk = isLight ? ROUTIC_COLORS.CHARCOAL_INK : ROUTIC_COLORS.WARM_PARCHMENT;
+  const secondaryInk = isLight ? ROUTIC_COLORS.SLATE_GRAY : ROUTIC_COLORS.MUTED_LAVENDER;
+  const cardSurface = isLight ? ROUTIC_COLORS.WARM_IVORY : ROUTIC_COLORS.DEEP_NAVY;
+  const subCardSurface = isLight ? ROUTIC_COLORS.CREAM_SURFACE : ROUTIC_COLORS.MIDNIGHT_BLUE;
+  const cardBorder = isLight ? ROUTIC_COLORS.WARM_STONE : ROUTIC_COLORS.ROYAL_NAVY;
+
   return (
-    <div style={{ maxWidth: 1000, margin: '0 auto', padding: '24px 0' }}>
+    <div style={{ maxWidth: 1040, margin: '0 auto', padding: '12px 0' }}>
       <Card
+        variant="outlined"
         style={{
-          borderRadius: 16,
-          backgroundColor: isLight ? ROUTIC_COLORS.WHITE : ROUTIC_COLORS.DEEP_NAVY,
-          borderColor: isLight ? ROUTIC_COLORS.LIGHT_BLUE_GRAY : ROUTIC_COLORS.ROYAL_NAVY,
-          boxShadow: isLight ? '0 4px 16px rgba(7, 21, 63, 0.06)' : '0 4px 16px rgba(0, 0, 0, 0.35)',
+          borderRadius: 14,
+          backgroundColor: cardSurface,
+          borderColor: cardBorder,
+          boxShadow: isLight
+            ? '0 6px 20px rgba(20, 20, 19, 0.05)'
+            : '0 6px 20px rgba(0, 0, 0, 0.35)',
         }}
       >
         <Result
@@ -47,43 +57,45 @@ export const GatedPhasePlaceholder: React.FC<GatedPhasePlaceholderProps> = ({
                 justifyContent: 'center',
                 width: 72,
                 height: 72,
-                borderRadius: 20,
-                backgroundColor: isLight ? ROUTIC_COLORS.PALE_LAVENDER : ROUTIC_COLORS.ROYAL_NAVY,
+                borderRadius: 18,
+                backgroundColor: isLight ? ROUTIC_COLORS.CREAM_SURFACE : ROUTIC_COLORS.ROYAL_NAVY,
+                border: `1px solid ${cardBorder}`,
                 color: ROUTIC_COLORS.BRIGHT_ORANGE,
-                fontSize: 32,
+                fontSize: 30,
               }}
             >
               <LockOutlined />
             </div>
           }
           title={
-            <Space direction="vertical" size={4} style={{ width: '100%' }}>
+            <Space direction="vertical" size={8} style={{ width: '100%' }}>
               <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 8 }}>
                 <Tag
                   style={{
-                    backgroundColor: ROUTIC_COLORS.ROYAL_NAVY,
+                    backgroundColor: ROUTIC_COLORS.DEEP_NAVY,
                     color: ROUTIC_COLORS.GOLDEN_AMBER,
                     border: 'none',
-                    fontWeight: 700,
+                    fontWeight: 600,
+                    letterSpacing: '0.06em',
                   }}
                 >
-                  PHASE {phaseNumber} (GATED)
+                  PHASE {phaseNumber} — GATED
                 </Tag>
                 <Tag
                   style={{
-                    backgroundColor: isLight ? ROUTIC_COLORS.OFF_WHITE_GRAY : ROUTIC_COLORS.DARK_NAVY,
-                    color: ROUTIC_COLORS.SLATE_GRAY,
-                    borderColor: isLight ? ROUTIC_COLORS.LIGHT_GRAY : ROUTIC_COLORS.MIDNIGHT_BLUE,
+                    backgroundColor: subCardSurface,
+                    color: secondaryInk,
+                    borderColor: cardBorder,
                   }}
                 >
-                  <ClockCircleOutlined style={{ marginRight: 4 }} /> Backend Incomplete
+                  <ClockCircleOutlined style={{ marginRight: 4 }} /> Awaiting Backend Service
                 </Tag>
               </div>
               <Title
-                level={3}
+                level={2}
                 style={{
                   margin: 0,
-                  color: isLight ? ROUTIC_COLORS.DEEP_NAVY : ROUTIC_COLORS.WHITE,
+                  color: primaryInk,
                 }}
               >
                 {phaseName}
@@ -91,49 +103,61 @@ export const GatedPhasePlaceholder: React.FC<GatedPhasePlaceholderProps> = ({
             </Space>
           }
           subTitle={
-            <Text
+            <Paragraph
+              className="routic-prose"
               style={{
-                color: isLight ? ROUTIC_COLORS.SLATE_GRAY : ROUTIC_COLORS.MUTED_LAVENDER,
-                fontSize: 14,
+                color: secondaryInk,
+                fontSize: 15,
+                margin: '8px auto 0',
               }}
             >
               {description}
-            </Text>
+            </Paragraph>
           }
         />
 
-        <Divider style={{ borderColor: isLight ? ROUTIC_COLORS.LIGHT_GRAY : ROUTIC_COLORS.ROYAL_NAVY }} />
+        <Divider style={{ borderColor: cardBorder }} />
 
-        <Row gutter={[24, 24]}>
+        <Row gutter={[20, 20]}>
           <Col xs={24} md={12}>
             <Card
               size="small"
+              variant="outlined"
               title={
                 <Space>
                   <ApiOutlined style={{ color: ROUTIC_COLORS.BRIGHT_ORANGE }} />
-                  <Text strong style={{ color: isLight ? ROUTIC_COLORS.DEEP_NAVY : ROUTIC_COLORS.WHITE }}>
+                  <span style={{ fontFamily: ROUTIC_FONTS.DISPLAY, color: primaryInk }}>
                     Backend Integration Contract
-                  </Text>
+                  </span>
                 </Space>
               }
               style={{
-                backgroundColor: isLight ? ROUTIC_COLORS.SOFT_OFF_WHITE : ROUTIC_COLORS.DARK_NAVY,
-                borderColor: isLight ? ROUTIC_COLORS.LIGHT_GRAY : ROUTIC_COLORS.MIDNIGHT_BLUE,
-                borderRadius: 8,
+                backgroundColor: subCardSurface,
+                borderColor: cardBorder,
+                borderRadius: 10,
+                height: '100%',
               }}
             >
-              <Paragraph style={{ margin: 0, fontSize: 13, color: isLight ? ROUTIC_COLORS.DEEP_NAVY : ROUTIC_COLORS.WHITE }}>
+              <Paragraph style={{ margin: 0, fontSize: 13.5, color: primaryInk }}>
                 <strong>Module:</strong> <Text code>{backendModule}</Text>
                 <br />
                 <strong>Source Path:</strong> <Text code>{backendPath}</Text>
               </Paragraph>
-              <div style={{ marginTop: 12 }}>
-                <Text strong style={{ fontSize: 12, color: ROUTIC_COLORS.SLATE_GRAY }}>
-                  Required Admin Endpoints:
+              <div style={{ marginTop: 14 }}>
+                <Text className="routic-eyebrow" style={{ color: secondaryInk }}>
+                  Required Admin Endpoints
                 </Text>
-                <ul style={{ margin: '6px 0 0 0', paddingLeft: 20, fontSize: 12, color: isLight ? ROUTIC_COLORS.DEEP_NAVY : ROUTIC_COLORS.MUTED_LAVENDER }}>
+                <ul
+                  style={{
+                    margin: '8px 0 0 0',
+                    paddingLeft: 18,
+                    fontSize: 12.5,
+                    lineHeight: 1.6,
+                    color: secondaryInk,
+                  }}
+                >
                   {requiredEndpoints.map((ep, idx) => (
-                    <li key={idx} style={{ marginBottom: 4 }}>
+                    <li key={idx} style={{ marginBottom: 6 }}>
                       <Text code>{ep}</Text>
                     </li>
                   ))}
@@ -145,23 +169,33 @@ export const GatedPhasePlaceholder: React.FC<GatedPhasePlaceholderProps> = ({
           <Col xs={24} md={12}>
             <Card
               size="small"
+              variant="outlined"
               title={
                 <Space>
                   <CheckCircleOutlined style={{ color: ROUTIC_COLORS.GOLDEN_AMBER }} />
-                  <Text strong style={{ color: isLight ? ROUTIC_COLORS.DEEP_NAVY : ROUTIC_COLORS.WHITE }}>
+                  <span style={{ fontFamily: ROUTIC_FONTS.DISPLAY, color: primaryInk }}>
                     Planned Frontend Capabilities
-                  </Text>
+                  </span>
                 </Space>
               }
               style={{
-                backgroundColor: isLight ? ROUTIC_COLORS.SOFT_OFF_WHITE : ROUTIC_COLORS.DARK_NAVY,
-                borderColor: isLight ? ROUTIC_COLORS.LIGHT_GRAY : ROUTIC_COLORS.MIDNIGHT_BLUE,
-                borderRadius: 8,
+                backgroundColor: subCardSurface,
+                borderColor: cardBorder,
+                borderRadius: 10,
+                height: '100%',
               }}
             >
-              <ul style={{ margin: 0, paddingLeft: 20, fontSize: 13, color: isLight ? ROUTIC_COLORS.DEEP_NAVY : ROUTIC_COLORS.MUTED_LAVENDER }}>
+              <ul
+                style={{
+                  margin: 0,
+                  paddingLeft: 18,
+                  fontSize: 13.5,
+                  lineHeight: 1.6,
+                  color: secondaryInk,
+                }}
+              >
                 {expectedFeatures.map((feat, idx) => (
-                  <li key={idx} style={{ marginBottom: 6 }}>
+                  <li key={idx} style={{ marginBottom: 8 }}>
                     {feat}
                   </li>
                 ))}

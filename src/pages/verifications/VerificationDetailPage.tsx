@@ -41,6 +41,11 @@ export const VerificationDetailPage: React.FC = () => {
   const { message } = App.useApp();
   const isLight = mode === 'light';
 
+  const primaryInk = isLight ? ROUTIC_COLORS.CHARCOAL_INK : ROUTIC_COLORS.WARM_PARCHMENT;
+  const secondaryInk = isLight ? ROUTIC_COLORS.SLATE_GRAY : ROUTIC_COLORS.MUTED_LAVENDER;
+  const cardSurface = isLight ? ROUTIC_COLORS.WARM_IVORY : ROUTIC_COLORS.DEEP_NAVY;
+  const cardBorder = isLight ? ROUTIC_COLORS.WARM_STONE : ROUTIC_COLORS.ROYAL_NAVY;
+
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<any>(null);
   const [isReviewModalVisible, setIsReviewModalVisible] = useState(false);
@@ -118,9 +123,11 @@ export const VerificationDetailPage: React.FC = () => {
     return (
       <Card
         loading
+        variant="outlined"
         style={{
           borderRadius: 12,
-          backgroundColor: isLight ? ROUTIC_COLORS.WHITE : ROUTIC_COLORS.DEEP_NAVY,
+          backgroundColor: cardSurface,
+          borderColor: cardBorder,
         }}
       />
     );
@@ -128,8 +135,19 @@ export const VerificationDetailPage: React.FC = () => {
 
   if (!data) {
     return (
-      <Card style={{ borderRadius: 12, textAlign: 'center', padding: 48 }}>
-        <Text>Verification record not found.</Text>
+      <Card
+        variant="outlined"
+        style={{
+          borderRadius: 12,
+          textAlign: 'center',
+          padding: 48,
+          backgroundColor: cardSurface,
+          borderColor: cardBorder,
+        }}
+      >
+        <Text className="routic-serif-italic" style={{ color: secondaryInk, fontSize: 16 }}>
+          Verification record not found.
+        </Text>
         <div style={{ marginTop: 16 }}>
           <Button onClick={() => navigate('/verifications')}>Return to Queue</Button>
         </div>
@@ -138,50 +156,58 @@ export const VerificationDetailPage: React.FC = () => {
   }
 
   return (
-    <div style={{ maxWidth: 1400, margin: '0 auto' }}>
+    <div style={{ maxWidth: 1360, margin: '0 auto' }}>
       {/* Top Bar */}
       <div
         style={{
           display: 'flex',
           justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: 20,
+          alignItems: 'flex-end',
+          marginBottom: 24,
+          flexWrap: 'wrap',
+          gap: 16,
         }}
       >
-        <Space direction="horizontal" size={12}>
+        <div>
           <Button
             icon={<ArrowLeftOutlined />}
             onClick={() => navigate('/verifications')}
+            size="small"
             style={{
-              borderColor: isLight ? ROUTIC_COLORS.LIGHT_BLUE_GRAY : ROUTIC_COLORS.ROYAL_NAVY,
-              color: isLight ? ROUTIC_COLORS.DEEP_NAVY : ROUTIC_COLORS.WHITE,
+              marginBottom: 10,
+              borderColor: isLight ? ROUTIC_COLORS.SAND_RULE : ROUTIC_COLORS.ROYAL_NAVY,
+              color: primaryInk,
             }}
           >
-            Queue
+            Back to Verification Queue
           </Button>
-          <Title
-            level={3}
-            style={{
-              margin: 0,
-              color: isLight ? ROUTIC_COLORS.DEEP_NAVY : ROUTIC_COLORS.WHITE,
-              fontWeight: 700,
-            }}
-          >
-            Verification Case: {data.targetType} ({data.applicantType})
-          </Title>
-        </Space>
+          <div>
+            <span className="routic-eyebrow" style={{ color: ROUTIC_COLORS.BRIGHT_ORANGE }}>
+              Case Dossier — {data.targetType}
+            </span>
+            <Title
+              level={2}
+              style={{
+                margin: '4px 0 0 0',
+                color: primaryInk,
+              }}
+            >
+              {data.targetType} Verification ({data.applicantType})
+            </Title>
+          </div>
+        </div>
 
         <Space direction="horizontal" size={12}>
           <Button
             type="primary"
+            size="large"
             onClick={() => setIsReviewModalVisible(true)}
             style={{
               backgroundColor: ROUTIC_COLORS.BRIGHT_ORANGE,
               borderColor: ROUTIC_COLORS.BRIGHT_ORANGE,
-              color: ROUTIC_COLORS.WHITE,
+              color: ROUTIC_COLORS.WARM_PARCHMENT,
               fontWeight: 600,
-              height: 40,
-              padding: '0 20px',
+              padding: '0 22px',
             }}
           >
             Adjudicate Case
@@ -190,25 +216,16 @@ export const VerificationDetailPage: React.FC = () => {
       </div>
 
       {/* Case Overview & Document Evidence */}
-      <Row gutter={[16, 16]}>
+      <Row gutter={[20, 20]}>
         <Col xs={24} lg={8}>
           <Card
-            title={
-              <span
-                style={{
-                  color: isLight ? ROUTIC_COLORS.DEEP_NAVY : ROUTIC_COLORS.WHITE,
-                  fontWeight: 600,
-                }}
-              >
-                Case Metadata
-              </span>
-            }
+            title={<span style={{ color: primaryInk }}>Case Metadata</span>}
             variant="outlined"
             style={{
               borderRadius: 12,
-              backgroundColor: isLight ? ROUTIC_COLORS.WHITE : ROUTIC_COLORS.DEEP_NAVY,
-              borderColor: isLight ? ROUTIC_COLORS.LIGHT_BLUE_GRAY : ROUTIC_COLORS.ROYAL_NAVY,
-              marginBottom: 16,
+              backgroundColor: cardSurface,
+              borderColor: cardBorder,
+              marginBottom: 20,
             }}
           >
             <Descriptions column={1} size="small">
@@ -219,7 +236,7 @@ export const VerificationDetailPage: React.FC = () => {
                 <Tag
                   style={{
                     backgroundColor: ROUTIC_COLORS.ROYAL_NAVY,
-                    color: ROUTIC_COLORS.WHITE,
+                    color: ROUTIC_COLORS.WARM_PARCHMENT,
                     border: 'none',
                     fontWeight: 600,
                   }}
@@ -228,7 +245,7 @@ export const VerificationDetailPage: React.FC = () => {
                 </Tag>
               </Descriptions.Item>
               <Descriptions.Item label="Applicant Type">
-                <Text strong>{data.applicantType}</Text>
+                <Text strong style={{ color: primaryInk }}>{data.applicantType}</Text>
               </Descriptions.Item>
               <Descriptions.Item label="Current Status">
                 <Tag
@@ -241,26 +258,32 @@ export const VerificationDetailPage: React.FC = () => {
                         : ROUTIC_COLORS.BRIGHT_ORANGE,
                     color:
                       data.status === 'PENDING'
-                        ? ROUTIC_COLORS.DARK_NAVY
-                        : ROUTIC_COLORS.WHITE,
+                        ? ROUTIC_COLORS.CHARCOAL_INK
+                        : ROUTIC_COLORS.WARM_PARCHMENT,
                     border: 'none',
-                    fontWeight: 700,
+                    fontWeight: 600,
                   }}
                 >
                   {data.status}
                 </Tag>
               </Descriptions.Item>
               <Descriptions.Item label="Submitted">
-                {dayjs(data.createdAt).format('YYYY-MM-DD HH:mm:ss')}
+                <span className="routic-numeral">
+                  {dayjs(data.createdAt).format('YYYY-MM-DD HH:mm:ss')}
+                </span>
               </Descriptions.Item>
               {data.reviewedAt && (
                 <Descriptions.Item label="Reviewed At">
-                  {dayjs(data.reviewedAt).format('YYYY-MM-DD HH:mm:ss')}
+                  <span className="routic-numeral">
+                    {dayjs(data.reviewedAt).format('YYYY-MM-DD HH:mm:ss')}
+                  </span>
                 </Descriptions.Item>
               )}
               {data.decisionReason && (
                 <Descriptions.Item label="Decision Reason">
-                  <Text type="danger">{data.decisionReason}</Text>
+                  <Text style={{ color: ROUTIC_COLORS.BRIGHT_ORANGE, fontWeight: 500 }}>
+                    {data.decisionReason}
+                  </Text>
                 </Descriptions.Item>
               )}
               {data.reviewNotes && (
@@ -277,34 +300,33 @@ export const VerificationDetailPage: React.FC = () => {
               title={
                 <Space>
                   <EnvironmentOutlined style={{ color: ROUTIC_COLORS.BRIGHT_ORANGE }} />
-                  <span
-                    style={{
-                      color: isLight ? ROUTIC_COLORS.DEEP_NAVY : ROUTIC_COLORS.WHITE,
-                      fontWeight: 600,
-                    }}
-                  >
-                    Applicant GPS Pin Drop
-                  </span>
+                  <span style={{ color: primaryInk }}>Applicant GPS Pin Drop</span>
                 </Space>
               }
               variant="outlined"
               style={{
                 borderRadius: 12,
-                backgroundColor: isLight ? ROUTIC_COLORS.WHITE : ROUTIC_COLORS.DEEP_NAVY,
-                borderColor: isLight ? ROUTIC_COLORS.LIGHT_BLUE_GRAY : ROUTIC_COLORS.ROYAL_NAVY,
+                backgroundColor: cardSurface,
+                borderColor: cardBorder,
               }}
             >
-              <Paragraph style={{ fontSize: 13, color: ROUTIC_COLORS.SLATE_GRAY }}>
+              <Paragraph className="routic-prose" style={{ fontSize: 13, color: secondaryInk }}>
                 Captured via device GPS during proof-of-address submission:
               </Paragraph>
               <Descriptions column={1} size="small">
-                <Descriptions.Item label="Latitude">{data.locationPin.latitude}</Descriptions.Item>
-                <Descriptions.Item label="Longitude">{data.locationPin.longitude}</Descriptions.Item>
+                <Descriptions.Item label="Latitude">
+                  <span className="routic-numeral">{data.locationPin.latitude}</span>
+                </Descriptions.Item>
+                <Descriptions.Item label="Longitude">
+                  <span className="routic-numeral">{data.locationPin.longitude}</span>
+                </Descriptions.Item>
                 <Descriptions.Item label="Accuracy">
-                  ±{data.locationPin.accuracy ?? 0}m
+                  <span className="routic-numeral">±{data.locationPin.accuracy ?? 0}m</span>
                 </Descriptions.Item>
                 <Descriptions.Item label="Captured">
-                  {dayjs(data.locationPin.capturedAt).format('YYYY-MM-DD HH:mm')}
+                  <span className="routic-numeral">
+                    {dayjs(data.locationPin.capturedAt).format('YYYY-MM-DD HH:mm')}
+                  </span>
                 </Descriptions.Item>
               </Descriptions>
             </Card>
@@ -315,20 +337,15 @@ export const VerificationDetailPage: React.FC = () => {
         <Col xs={24} lg={16}>
           <Card
             title={
-              <span
-                style={{
-                  color: isLight ? ROUTIC_COLORS.DEEP_NAVY : ROUTIC_COLORS.WHITE,
-                  fontWeight: 600,
-                }}
-              >
+              <span style={{ color: primaryInk }}>
                 Submitted Document Gallery ({data.documents?.length || 0} Files)
               </span>
             }
             variant="outlined"
             style={{
               borderRadius: 12,
-              backgroundColor: isLight ? ROUTIC_COLORS.WHITE : ROUTIC_COLORS.DEEP_NAVY,
-              borderColor: isLight ? ROUTIC_COLORS.LIGHT_BLUE_GRAY : ROUTIC_COLORS.ROYAL_NAVY,
+              backgroundColor: cardSurface,
+              borderColor: cardBorder,
             }}
           >
             <Row gutter={[16, 16]}>
@@ -338,16 +355,18 @@ export const VerificationDetailPage: React.FC = () => {
                     size="small"
                     variant="outlined"
                     style={{
-                      borderRadius: 8,
-                      backgroundColor: isLight ? ROUTIC_COLORS.OFF_WHITE_GRAY : ROUTIC_COLORS.MIDNIGHT_BLUE,
-                      borderColor: isLight ? ROUTIC_COLORS.LIGHT_BLUE_GRAY : ROUTIC_COLORS.ROYAL_NAVY,
+                      borderRadius: 10,
+                      backgroundColor: isLight
+                        ? ROUTIC_COLORS.CREAM_SURFACE
+                        : ROUTIC_COLORS.MIDNIGHT_BLUE,
+                      borderColor: cardBorder,
                     }}
                   >
                     <div style={{ marginBottom: 8 }}>
                       <Tag
                         style={{
                           backgroundColor: ROUTIC_COLORS.ROYAL_NAVY,
-                          color: ROUTIC_COLORS.WHITE,
+                          color: ROUTIC_COLORS.WARM_PARCHMENT,
                           border: 'none',
                           fontWeight: 600,
                         }}
@@ -358,22 +377,27 @@ export const VerificationDetailPage: React.FC = () => {
 
                     <div
                       style={{
-                        height: 200,
+                        height: 210,
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        backgroundColor: isLight ? ROUTIC_COLORS.FRAME_BACKGROUND_GRAY : ROUTIC_COLORS.DARK_NAVY,
-                        borderRadius: 6,
+                        backgroundColor: isLight
+                          ? ROUTIC_COLORS.WARM_PARCHMENT
+                          : ROUTIC_COLORS.DARK_NAVY,
+                        borderRadius: 8,
                         overflow: 'hidden',
                       }}
                     >
                       <Image
                         src={doc.url}
                         alt={doc.type}
-                        style={{ maxHeight: 200, objectFit: 'contain' }}
+                        style={{ maxHeight: 210, objectFit: 'contain' }}
                       />
                     </div>
-                    <div style={{ marginTop: 8, fontSize: 11, color: ROUTIC_COLORS.SLATE_GRAY }}>
+                    <div
+                      className="routic-numeral"
+                      style={{ marginTop: 8, fontSize: 11, color: secondaryInk }}
+                    >
                       Uploaded: {dayjs(doc.uploadedAt).format('YYYY-MM-DD HH:mm')}
                     </div>
                   </Card>
@@ -407,7 +431,7 @@ export const VerificationDetailPage: React.FC = () => {
               options={[
                 {
                   label: (
-                    <span style={{ color: ROUTIC_COLORS.ROYAL_NAVY, fontWeight: 600 }}>
+                    <span style={{ color: isLight ? ROUTIC_COLORS.ROYAL_NAVY : ROUTIC_COLORS.WARM_PARCHMENT, fontWeight: 600 }}>
                       <CheckCircleOutlined /> Approve
                     </span>
                   ),
@@ -438,23 +462,23 @@ export const VerificationDetailPage: React.FC = () => {
             label="Decision Reason (Mandatory Audit Code)"
             rules={[{ required: true, message: 'Decision reason is required for compliance audit' }]}
           >
-            <Input placeholder="e.g. Valid Driver's license verified on FRSC / NIID Portal" />
+            <Input placeholder="e.g., Valid driver’s license verified on FRSC / NIID Portal" />
           </Form.Item>
 
           <Form.Item name="reviewNotes" label="Internal Review Notes (Not Customer Visible)">
             <TextArea
               rows={3}
-              placeholder="Private notes for compliance audit trail"
+              placeholder="Private notes for the compliance audit trail"
             />
           </Form.Item>
 
           <Divider orientation="left" plain>
-            <CalendarOutlined /> Document Expiry Dates (Audit & Reverification)
+            <CalendarOutlined /> Document Expiry Dates (Audit &amp; Reverification)
           </Divider>
 
           <Row gutter={12}>
             <Col span={12}>
-              <Form.Item name="driverLicenseExpiryDate" label="Driver License Expiry">
+              <Form.Item name="driverLicenseExpiryDate" label="Driver’s License Expiry">
                 <DatePicker style={{ width: '100%' }} />
               </Form.Item>
             </Col>
@@ -464,7 +488,7 @@ export const VerificationDetailPage: React.FC = () => {
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item name="roadWorthinessExpiryDate" label="Road Worthiness Expiry">
+              <Form.Item name="roadWorthinessExpiryDate" label="Roadworthiness Expiry">
                 <DatePicker style={{ width: '100%' }} />
               </Form.Item>
             </Col>

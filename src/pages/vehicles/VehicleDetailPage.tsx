@@ -40,6 +40,11 @@ export const VehicleDetailPage: React.FC = () => {
   const { message } = App.useApp();
   const isLight = mode === 'light';
 
+  const primaryInk = isLight ? ROUTIC_COLORS.CHARCOAL_INK : ROUTIC_COLORS.WARM_PARCHMENT;
+  const secondaryInk = isLight ? ROUTIC_COLORS.SLATE_GRAY : ROUTIC_COLORS.MUTED_LAVENDER;
+  const cardSurface = isLight ? ROUTIC_COLORS.WARM_IVORY : ROUTIC_COLORS.DEEP_NAVY;
+  const cardBorder = isLight ? ROUTIC_COLORS.WARM_STONE : ROUTIC_COLORS.ROYAL_NAVY;
+
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<any>(null);
   const [isReviewModalVisible, setIsReviewModalVisible] = useState(false);
@@ -106,9 +111,11 @@ export const VehicleDetailPage: React.FC = () => {
     return (
       <Card
         loading
+        variant="outlined"
         style={{
           borderRadius: 12,
-          backgroundColor: isLight ? ROUTIC_COLORS.WHITE : ROUTIC_COLORS.DEEP_NAVY,
+          backgroundColor: cardSurface,
+          borderColor: cardBorder,
         }}
       />
     );
@@ -116,8 +123,19 @@ export const VehicleDetailPage: React.FC = () => {
 
   if (!data) {
     return (
-      <Card style={{ borderRadius: 12, textAlign: 'center', padding: 48 }}>
-        <Text>Vehicle record not found.</Text>
+      <Card
+        variant="outlined"
+        style={{
+          borderRadius: 12,
+          textAlign: 'center',
+          padding: 48,
+          backgroundColor: cardSurface,
+          borderColor: cardBorder,
+        }}
+      >
+        <Text className="routic-serif-italic" style={{ color: secondaryInk, fontSize: 16 }}>
+          Vehicle record not found.
+        </Text>
         <div style={{ marginTop: 16 }}>
           <Button onClick={() => navigate('/vehicles')}>Return to Queue</Button>
         </div>
@@ -129,41 +147,50 @@ export const VehicleDetailPage: React.FC = () => {
   const depositNgn = (data.pricing?.securityDepositAmount || 0) / 100;
 
   return (
-    <div style={{ maxWidth: 1400, margin: '0 auto' }}>
+    <div style={{ maxWidth: 1360, margin: '0 auto' }}>
       <div
         style={{
           display: 'flex',
           justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: 20,
+          alignItems: 'flex-end',
+          marginBottom: 24,
+          flexWrap: 'wrap',
+          gap: 16,
         }}
       >
-        <Space direction="horizontal" size={12}>
+        <div>
           <Button
             icon={<ArrowLeftOutlined />}
             onClick={() => navigate('/vehicles')}
+            size="small"
             style={{
-              borderColor: isLight ? ROUTIC_COLORS.LIGHT_BLUE_GRAY : ROUTIC_COLORS.ROYAL_NAVY,
-              color: isLight ? ROUTIC_COLORS.DEEP_NAVY : ROUTIC_COLORS.WHITE,
+              marginBottom: 10,
+              borderColor: isLight ? ROUTIC_COLORS.SAND_RULE : ROUTIC_COLORS.ROYAL_NAVY,
+              color: primaryInk,
             }}
           >
-            Listings Queue
+            Back to Listings Queue
           </Button>
-          <Title
-            level={3}
-            style={{
-              margin: 0,
-              color: isLight ? ROUTIC_COLORS.DEEP_NAVY : ROUTIC_COLORS.WHITE,
-              fontWeight: 700,
-            }}
-          >
-            {data.specs?.year} {data.specs?.make} {data.specs?.model}
-          </Title>
-        </Space>
+          <div>
+            <span className="routic-eyebrow" style={{ color: ROUTIC_COLORS.BRIGHT_ORANGE }}>
+              Vehicle Dossier — {data.plateNumber || 'Unregistered Plate'}
+            </span>
+            <Title
+              level={2}
+              style={{
+                margin: '4px 0 0 0',
+                color: primaryInk,
+              }}
+            >
+              {data.specs?.year} {data.specs?.make} {data.specs?.model}
+            </Title>
+          </div>
+        </div>
 
         <Space direction="horizontal" size={12}>
           <Button
             type="primary"
+            size="large"
             onClick={() => {
               form.setFieldsValue({
                 action: 'APPROVE',
@@ -174,37 +201,27 @@ export const VehicleDetailPage: React.FC = () => {
             style={{
               backgroundColor: ROUTIC_COLORS.BRIGHT_ORANGE,
               borderColor: ROUTIC_COLORS.BRIGHT_ORANGE,
-              color: ROUTIC_COLORS.WHITE,
+              color: ROUTIC_COLORS.WARM_PARCHMENT,
               fontWeight: 600,
-              height: 40,
-              padding: '0 20px',
+              padding: '0 22px',
             }}
           >
-            Review & Adjudicate
+            Review &amp; Adjudicate
           </Button>
         </Space>
       </div>
 
-      <Row gutter={[16, 16]}>
+      <Row gutter={[20, 20]}>
         {/* Specs & Pricing */}
         <Col xs={24} lg={8}>
           <Card
-            title={
-              <span
-                style={{
-                  color: isLight ? ROUTIC_COLORS.DEEP_NAVY : ROUTIC_COLORS.WHITE,
-                  fontWeight: 600,
-                }}
-              >
-                Specifications & Pricing
-              </span>
-            }
+            title={<span style={{ color: primaryInk }}>Specifications &amp; Pricing</span>}
             variant="outlined"
             style={{
               borderRadius: 12,
-              backgroundColor: isLight ? ROUTIC_COLORS.WHITE : ROUTIC_COLORS.DEEP_NAVY,
-              borderColor: isLight ? ROUTIC_COLORS.LIGHT_BLUE_GRAY : ROUTIC_COLORS.ROYAL_NAVY,
-              marginBottom: 16,
+              backgroundColor: cardSurface,
+              borderColor: cardBorder,
+              marginBottom: 20,
             }}
           >
             <Descriptions column={1} size="small">
@@ -218,7 +235,7 @@ export const VehicleDetailPage: React.FC = () => {
                 <Tag
                   style={{
                     backgroundColor: ROUTIC_COLORS.ROYAL_NAVY,
-                    color: ROUTIC_COLORS.WHITE,
+                    color: ROUTIC_COLORS.WARM_PARCHMENT,
                     border: 'none',
                     fontWeight: 600,
                   }}
@@ -230,9 +247,9 @@ export const VehicleDetailPage: React.FC = () => {
                 <Tag
                   style={{
                     backgroundColor: ROUTIC_COLORS.GOLDEN_AMBER,
-                    color: ROUTIC_COLORS.DARK_NAVY,
+                    color: ROUTIC_COLORS.CHARCOAL_INK,
                     border: 'none',
-                    fontWeight: 700,
+                    fontWeight: 600,
                   }}
                 >
                   {data.verificationStatus}
@@ -242,20 +259,22 @@ export const VehicleDetailPage: React.FC = () => {
               <Descriptions.Item label="Fuel Type">{data.specs?.fuelType}</Descriptions.Item>
               <Descriptions.Item label="Body Type">{data.specs?.bodyType}</Descriptions.Item>
               <Descriptions.Item label="Seats / Doors">
-                {data.specs?.seats} Seats · {data.specs?.doors} Doors
+                {data.specs?.seats} Seats — {data.specs?.doors} Doors
               </Descriptions.Item>
               <Descriptions.Item label="Daily Rate">
-                <Text strong style={{ color: ROUTIC_COLORS.BRIGHT_ORANGE, fontSize: 16 }}>
+                <Text strong className="routic-numeral" style={{ color: ROUTIC_COLORS.BRIGHT_ORANGE, fontSize: 16 }}>
                   ₦{dailyRateNgn.toLocaleString()}
                 </Text>
               </Descriptions.Item>
               <Descriptions.Item label="Deposit Amount">
-                <Text strong style={{ color: ROUTIC_COLORS.GOLDEN_AMBER }}>
+                <Text strong className="routic-numeral" style={{ color: ROUTIC_COLORS.GOLDEN_AMBER }}>
                   {depositNgn > 0 ? `₦${depositNgn.toLocaleString()}` : 'None Fixed'}
                 </Text>
               </Descriptions.Item>
               <Descriptions.Item label="Submitted">
-                {dayjs(data.createdAt).format('YYYY-MM-DD HH:mm')}
+                <span className="routic-numeral">
+                  {dayjs(data.createdAt).format('YYYY-MM-DD HH:mm')}
+                </span>
               </Descriptions.Item>
             </Descriptions>
           </Card>
@@ -265,21 +284,14 @@ export const VehicleDetailPage: React.FC = () => {
             title={
               <Space>
                 <EnvironmentOutlined style={{ color: ROUTIC_COLORS.BRIGHT_ORANGE }} />
-                <span
-                  style={{
-                    color: isLight ? ROUTIC_COLORS.DEEP_NAVY : ROUTIC_COLORS.WHITE,
-                    fontWeight: 600,
-                  }}
-                >
-                  Location & Handover Address
-                </span>
+                <span style={{ color: primaryInk }}>Location &amp; Handover Address</span>
               </Space>
             }
             variant="outlined"
             style={{
               borderRadius: 12,
-              backgroundColor: isLight ? ROUTIC_COLORS.WHITE : ROUTIC_COLORS.DEEP_NAVY,
-              borderColor: isLight ? ROUTIC_COLORS.LIGHT_BLUE_GRAY : ROUTIC_COLORS.ROYAL_NAVY,
+              backgroundColor: cardSurface,
+              borderColor: cardBorder,
             }}
           >
             <Descriptions column={1} size="small">
@@ -289,7 +301,9 @@ export const VehicleDetailPage: React.FC = () => {
                 {data.location?.publicApproximate?.state}
               </Descriptions.Item>
               <Descriptions.Item label="Private Street Address">
-                <Text strong>{data.location?.privatePickupAddress?.streetAddress || 'Restricted'}</Text>
+                <Text strong style={{ color: primaryInk }}>
+                  {data.location?.privatePickupAddress?.streetAddress || 'Restricted'}
+                </Text>
               </Descriptions.Item>
               <Descriptions.Item label="Landmark">
                 {data.location?.privatePickupAddress?.landmark || 'None provided'}
@@ -302,20 +316,15 @@ export const VehicleDetailPage: React.FC = () => {
         <Col xs={24} lg={16}>
           <Card
             title={
-              <span
-                style={{
-                  color: isLight ? ROUTIC_COLORS.DEEP_NAVY : ROUTIC_COLORS.WHITE,
-                  fontWeight: 600,
-                }}
-              >
+              <span style={{ color: primaryInk }}>
                 Inspection Media Gallery ({data.media?.length || 0} Photos)
               </span>
             }
             variant="outlined"
             style={{
               borderRadius: 12,
-              backgroundColor: isLight ? ROUTIC_COLORS.WHITE : ROUTIC_COLORS.DEEP_NAVY,
-              borderColor: isLight ? ROUTIC_COLORS.LIGHT_BLUE_GRAY : ROUTIC_COLORS.ROYAL_NAVY,
+              backgroundColor: cardSurface,
+              borderColor: cardBorder,
             }}
           >
             <Row gutter={[16, 16]}>
@@ -325,16 +334,18 @@ export const VehicleDetailPage: React.FC = () => {
                     size="small"
                     variant="outlined"
                     style={{
-                      borderRadius: 8,
-                      backgroundColor: isLight ? ROUTIC_COLORS.OFF_WHITE_GRAY : ROUTIC_COLORS.MIDNIGHT_BLUE,
-                      borderColor: isLight ? ROUTIC_COLORS.LIGHT_BLUE_GRAY : ROUTIC_COLORS.ROYAL_NAVY,
+                      borderRadius: 10,
+                      backgroundColor: isLight
+                        ? ROUTIC_COLORS.CREAM_SURFACE
+                        : ROUTIC_COLORS.MIDNIGHT_BLUE,
+                      borderColor: cardBorder,
                     }}
                   >
-                    <div style={{ marginBottom: 6 }}>
+                    <div style={{ marginBottom: 8 }}>
                       <Tag
                         style={{
                           backgroundColor: ROUTIC_COLORS.ROYAL_NAVY,
-                          color: ROUTIC_COLORS.WHITE,
+                          color: ROUTIC_COLORS.WARM_PARCHMENT,
                           border: 'none',
                         }}
                       >
@@ -344,7 +355,7 @@ export const VehicleDetailPage: React.FC = () => {
                         <Tag
                           style={{
                             backgroundColor: ROUTIC_COLORS.GOLDEN_AMBER,
-                            color: ROUTIC_COLORS.DARK_NAVY,
+                            color: ROUTIC_COLORS.CHARCOAL_INK,
                             border: 'none',
                             fontWeight: 600,
                           }}
@@ -355,19 +366,21 @@ export const VehicleDetailPage: React.FC = () => {
                     </div>
                     <div
                       style={{
-                        height: 200,
+                        height: 210,
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        backgroundColor: isLight ? ROUTIC_COLORS.FRAME_BACKGROUND_GRAY : ROUTIC_COLORS.DARK_NAVY,
-                        borderRadius: 6,
+                        backgroundColor: isLight
+                          ? ROUTIC_COLORS.WARM_PARCHMENT
+                          : ROUTIC_COLORS.DARK_NAVY,
+                        borderRadius: 8,
                         overflow: 'hidden',
                       }}
                     >
                       <Image
                         src={photo.url}
                         alt="Vehicle photo"
-                        style={{ maxHeight: 200, objectFit: 'contain' }}
+                        style={{ maxHeight: 210, objectFit: 'contain' }}
                       />
                     </div>
                   </Card>
@@ -413,15 +426,15 @@ export const VehicleDetailPage: React.FC = () => {
           <Form.Item
             name="decisionReason"
             label="Decision Reason (Mandatory Compliance Reason)"
-            rules={[{ required: true, message: 'Reason is required for audit trail' }]}
+            rules={[{ required: true, message: 'Reason is required for the audit trail' }]}
           >
-            <Input placeholder="e.g. Valid documents, clear inspection photos, roadworthy" />
+            <Input placeholder="e.g., Valid documents, clear inspection photos, roadworthy" />
           </Form.Item>
 
           <Form.Item
             name="securityDepositNgn"
             label="Approved Security Deposit (NGN)"
-            help="Fixed exclusively by admin. Set in Naira (will be converted to minor units)."
+            help="Fixed exclusively by admin. Set in Naira (will be converted to kobo minor units)."
           >
             <InputNumber
               style={{ width: '100%' }}
@@ -433,7 +446,7 @@ export const VehicleDetailPage: React.FC = () => {
           </Form.Item>
 
           <Form.Item name="reviewNotes" label="Internal Review Notes (Not Customer Visible)">
-            <TextArea rows={3} placeholder="Private notes for compliance audit" />
+            <TextArea rows={3} placeholder="Private notes for the compliance audit" />
           </Form.Item>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 16 }}>

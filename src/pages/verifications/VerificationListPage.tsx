@@ -24,7 +24,7 @@ import { apiClient } from '../../api/client';
 import { ROUTIC_COLORS } from '../../theme/colors';
 import { useRouticTheme } from '../../theme/ThemeContext';
 
-const { Title, Text } = Typography;
+const { Title, Text, Paragraph } = Typography;
 
 export interface VerificationItem {
   _id: string;
@@ -67,6 +67,11 @@ export const VerificationListPage: React.FC = () => {
   const { mode, tableDensity } = useRouticTheme();
   const { message } = App.useApp();
   const isLight = mode === 'light';
+
+  const primaryInk = isLight ? ROUTIC_COLORS.CHARCOAL_INK : ROUTIC_COLORS.WARM_PARCHMENT;
+  const secondaryInk = isLight ? ROUTIC_COLORS.SLATE_GRAY : ROUTIC_COLORS.MUTED_LAVENDER;
+  const cardSurface = isLight ? ROUTIC_COLORS.WARM_IVORY : ROUTIC_COLORS.DEEP_NAVY;
+  const cardBorder = isLight ? ROUTIC_COLORS.WARM_STONE : ROUTIC_COLORS.ROYAL_NAVY;
 
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<VerificationItem[]>([]);
@@ -117,7 +122,7 @@ export const VerificationListPage: React.FC = () => {
           <Tag
             style={{
               backgroundColor: ROUTIC_COLORS.ROYAL_NAVY,
-              color: ROUTIC_COLORS.WHITE,
+              color: ROUTIC_COLORS.WARM_PARCHMENT,
               border: 'none',
               fontWeight: 600,
             }}
@@ -130,9 +135,9 @@ export const VerificationListPage: React.FC = () => {
           <Tag
             style={{
               backgroundColor: ROUTIC_COLORS.GOLDEN_AMBER,
-              color: ROUTIC_COLORS.DARK_NAVY,
+              color: ROUTIC_COLORS.CHARCOAL_INK,
               border: 'none',
-              fontWeight: 700,
+              fontWeight: 600,
             }}
           >
             PENDING REVIEW
@@ -143,7 +148,7 @@ export const VerificationListPage: React.FC = () => {
           <Tag
             style={{
               backgroundColor: ROUTIC_COLORS.BRIGHT_ORANGE,
-              color: ROUTIC_COLORS.WHITE,
+              color: ROUTIC_COLORS.WARM_PARCHMENT,
               border: 'none',
               fontWeight: 600,
             }}
@@ -168,9 +173,9 @@ export const VerificationListPage: React.FC = () => {
         return (
           <Tag
             style={{
-              backgroundColor: ROUTIC_COLORS.LIGHT_GRAY,
+              backgroundColor: ROUTIC_COLORS.CREAM_SURFACE,
               color: ROUTIC_COLORS.SLATE_GRAY,
-              border: 'none',
+              border: `1px solid ${ROUTIC_COLORS.WARM_STONE}`,
             }}
           >
             {status}
@@ -185,13 +190,13 @@ export const VerificationListPage: React.FC = () => {
       dataIndex: 'targetType',
       key: 'targetType',
       render: (val: string) => (
-        <Space direction="horizontal" size={6}>
+        <Space direction="horizontal" size={8}>
           {val === 'USER' ? (
             <UserOutlined style={{ color: ROUTIC_COLORS.BRIGHT_ORANGE }} />
           ) : (
             <CarOutlined style={{ color: ROUTIC_COLORS.GOLDEN_AMBER }} />
           )}
-          <Text strong style={{ color: isLight ? ROUTIC_COLORS.DEEP_NAVY : ROUTIC_COLORS.WHITE }}>
+          <Text strong style={{ color: primaryInk }}>
             {val}
           </Text>
         </Space>
@@ -201,11 +206,7 @@ export const VerificationListPage: React.FC = () => {
       title: 'Applicant Category',
       dataIndex: 'applicantType',
       key: 'applicantType',
-      render: (val: string) => (
-        <Text style={{ color: isLight ? ROUTIC_COLORS.SLATE_GRAY : ROUTIC_COLORS.MUTED_LAVENDER }}>
-          {val}
-        </Text>
-      ),
+      render: (val: string) => <Text style={{ color: secondaryInk }}>{val}</Text>,
     },
     {
       title: 'Documents Submitted',
@@ -214,9 +215,9 @@ export const VerificationListPage: React.FC = () => {
       render: (docs: VerificationItem['documents']) => (
         <Tag
           style={{
-            backgroundColor: isLight ? ROUTIC_COLORS.PALE_LAVENDER : ROUTIC_COLORS.MIDNIGHT_BLUE,
-            color: isLight ? ROUTIC_COLORS.ROYAL_NAVY : ROUTIC_COLORS.SOFT_OFF_WHITE,
-            border: 'none',
+            backgroundColor: isLight ? ROUTIC_COLORS.CREAM_SURFACE : ROUTIC_COLORS.MIDNIGHT_BLUE,
+            color: isLight ? ROUTIC_COLORS.DEEP_NAVY : ROUTIC_COLORS.WARM_PARCHMENT,
+            border: `1px solid ${cardBorder}`,
             fontWeight: 600,
           }}
         >
@@ -235,7 +236,7 @@ export const VerificationListPage: React.FC = () => {
       dataIndex: 'createdAt',
       key: 'createdAt',
       render: (date: string) => (
-        <Text style={{ color: isLight ? ROUTIC_COLORS.SLATE_GRAY : ROUTIC_COLORS.MUTED_LAVENDER }}>
+        <Text className="routic-numeral" style={{ color: secondaryInk }}>
           {dayjs(date).format('YYYY-MM-DD HH:mm')}
         </Text>
       ),
@@ -253,48 +254,56 @@ export const VerificationListPage: React.FC = () => {
           style={{
             backgroundColor: ROUTIC_COLORS.BRIGHT_ORANGE,
             borderColor: ROUTIC_COLORS.BRIGHT_ORANGE,
-            color: ROUTIC_COLORS.WHITE,
+            color: ROUTIC_COLORS.WARM_PARCHMENT,
             fontWeight: 600,
           }}
         >
-          Inspect & Review
+          Inspect &amp; Review
         </Button>
       ),
     },
   ];
 
   return (
-    <div style={{ maxWidth: 1400, margin: '0 auto' }}>
-      {/* Header and Filter Controls */}
+    <div style={{ maxWidth: 1360, margin: '0 auto' }}>
+      {/* Editorial Header */}
       <div
         style={{
           display: 'flex',
           justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: 20,
+          alignItems: 'flex-end',
+          marginBottom: 24,
           flexWrap: 'wrap',
           gap: 16,
         }}
       >
         <div>
+          <span
+            className="routic-eyebrow"
+            style={{ color: ROUTIC_COLORS.BRIGHT_ORANGE, marginBottom: 6 }}
+          >
+            Phase 2 Active — Trust &amp; Safety
+          </span>
           <Title
-            level={3}
+            level={2}
             style={{
-              margin: 0,
-              color: isLight ? ROUTIC_COLORS.DEEP_NAVY : ROUTIC_COLORS.WHITE,
-              fontWeight: 700,
+              margin: '0 0 6px 0',
+              color: primaryInk,
             }}
           >
             Verification Review Queue
           </Title>
-          <Text
+          <Paragraph
+            className="routic-prose"
             style={{
-              color: isLight ? ROUTIC_COLORS.SLATE_GRAY : ROUTIC_COLORS.MUTED_LAVENDER,
-              fontSize: 13,
+              color: secondaryInk,
+              fontSize: 14,
+              margin: 0,
             }}
           >
-            Phase 2 Active · Adjudicate identity, driver licenses, and vehicle compliance
-          </Text>
+            Adjudicate member identity dossiers, driver’s licenses, and vehicle compliance
+            documentation with full audit traceability.
+          </Paragraph>
         </div>
 
         <Space direction="horizontal" size={12}>
@@ -303,11 +312,11 @@ export const VerificationListPage: React.FC = () => {
             onClick={() => fetchCases()}
             loading={loading}
             style={{
-              borderColor: isLight ? ROUTIC_COLORS.LIGHT_BLUE_GRAY : ROUTIC_COLORS.ROYAL_NAVY,
-              color: isLight ? ROUTIC_COLORS.DEEP_NAVY : ROUTIC_COLORS.WHITE,
+              borderColor: isLight ? ROUTIC_COLORS.SAND_RULE : ROUTIC_COLORS.ROYAL_NAVY,
+              color: primaryInk,
             }}
           >
-            Refresh
+            Refresh Queue
           </Button>
         </Space>
       </div>
@@ -316,8 +325,8 @@ export const VerificationListPage: React.FC = () => {
         variant="outlined"
         style={{
           borderRadius: 12,
-          backgroundColor: isLight ? ROUTIC_COLORS.WHITE : ROUTIC_COLORS.DEEP_NAVY,
-          borderColor: isLight ? ROUTIC_COLORS.LIGHT_BLUE_GRAY : ROUTIC_COLORS.ROYAL_NAVY,
+          backgroundColor: cardSurface,
+          borderColor: cardBorder,
         }}
       >
         {/* Filters Toolbar */}
@@ -326,7 +335,7 @@ export const VerificationListPage: React.FC = () => {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            marginBottom: 16,
+            marginBottom: 18,
             flexWrap: 'wrap',
             gap: 12,
           }}
@@ -355,7 +364,7 @@ export const VerificationListPage: React.FC = () => {
                 setStatusFilter(val);
                 setPage(1);
               }}
-              style={{ width: 180 }}
+              style={{ width: 190 }}
               options={[
                 { label: 'All Statuses', value: 'ALL' },
                 { label: 'Pending Review', value: 'PENDING' },
@@ -366,13 +375,8 @@ export const VerificationListPage: React.FC = () => {
             />
           </Space>
 
-          <Text
-            style={{
-              color: isLight ? ROUTIC_COLORS.SLATE_GRAY : ROUTIC_COLORS.MUTED_LAVENDER,
-              fontSize: 13,
-            }}
-          >
-            Total: <Text strong>{total}</Text> cases
+          <Text className="routic-numeral" style={{ color: secondaryInk, fontSize: 13 }}>
+            Total: <Text strong style={{ color: primaryInk }}>{total}</Text> cases
           </Text>
         </div>
 
@@ -385,20 +389,20 @@ export const VerificationListPage: React.FC = () => {
           pagination={false}
           locale={{
             emptyText: (
-              <div style={{ padding: '32px 0', textAlign: 'center' }}>
+              <div style={{ padding: '40px 0', textAlign: 'center' }}>
                 <SafetyCertificateOutlined
-                  style={{ fontSize: 40, color: ROUTIC_COLORS.MUTED_BLUE_GRAY, marginBottom: 12 }}
+                  style={{ fontSize: 38, color: ROUTIC_COLORS.MUTED_BLUE_GRAY, marginBottom: 12 }}
                 />
                 <br />
-                <Text style={{ color: ROUTIC_COLORS.SLATE_GRAY }}>
-                  No verification cases found matching current filters.
+                <Text className="routic-serif-italic" style={{ color: secondaryInk, fontSize: 15 }}>
+                  No verification cases found matching the current filters.
                 </Text>
               </div>
             ),
           }}
         />
 
-        <div style={{ marginTop: 16, display: 'flex', justifyContent: 'flex-end' }}>
+        <div style={{ marginTop: 18, display: 'flex', justifyContent: 'flex-end' }}>
           <Pagination
             current={page}
             pageSize={limit}

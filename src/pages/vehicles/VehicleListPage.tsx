@@ -21,7 +21,7 @@ import { apiClient } from '../../api/client';
 import { ROUTIC_COLORS } from '../../theme/colors';
 import { useRouticTheme } from '../../theme/ThemeContext';
 
-const { Title, Text } = Typography;
+const { Title, Text, Paragraph } = Typography;
 
 export interface VehicleItem {
   _id: string;
@@ -75,6 +75,11 @@ export const VehicleListPage: React.FC = () => {
   const { message } = App.useApp();
   const isLight = mode === 'light';
 
+  const primaryInk = isLight ? ROUTIC_COLORS.CHARCOAL_INK : ROUTIC_COLORS.WARM_PARCHMENT;
+  const secondaryInk = isLight ? ROUTIC_COLORS.SLATE_GRAY : ROUTIC_COLORS.MUTED_LAVENDER;
+  const cardSurface = isLight ? ROUTIC_COLORS.WARM_IVORY : ROUTIC_COLORS.DEEP_NAVY;
+  const cardBorder = isLight ? ROUTIC_COLORS.WARM_STONE : ROUTIC_COLORS.ROYAL_NAVY;
+
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<VehicleItem[]>([]);
   const [total, setTotal] = useState(0);
@@ -124,7 +129,7 @@ export const VehicleListPage: React.FC = () => {
           <Tag
             style={{
               backgroundColor: ROUTIC_COLORS.ROYAL_NAVY,
-              color: ROUTIC_COLORS.WHITE,
+              color: ROUTIC_COLORS.WARM_PARCHMENT,
               border: 'none',
               fontWeight: 600,
             }}
@@ -137,9 +142,9 @@ export const VehicleListPage: React.FC = () => {
           <Tag
             style={{
               backgroundColor: ROUTIC_COLORS.GOLDEN_AMBER,
-              color: ROUTIC_COLORS.DARK_NAVY,
+              color: ROUTIC_COLORS.CHARCOAL_INK,
               border: 'none',
-              fontWeight: 700,
+              fontWeight: 600,
             }}
           >
             PENDING REVIEW
@@ -151,7 +156,7 @@ export const VehicleListPage: React.FC = () => {
           <Tag
             style={{
               backgroundColor: ROUTIC_COLORS.BRIGHT_ORANGE,
-              color: ROUTIC_COLORS.WHITE,
+              color: ROUTIC_COLORS.WARM_PARCHMENT,
               border: 'none',
               fontWeight: 600,
             }}
@@ -163,9 +168,9 @@ export const VehicleListPage: React.FC = () => {
         return (
           <Tag
             style={{
-              backgroundColor: ROUTIC_COLORS.LIGHT_GRAY,
+              backgroundColor: ROUTIC_COLORS.CREAM_SURFACE,
               color: ROUTIC_COLORS.SLATE_GRAY,
-              border: 'none',
+              border: `1px solid ${ROUTIC_COLORS.WARM_STONE}`,
             }}
           >
             {status}
@@ -182,12 +187,12 @@ export const VehicleListPage: React.FC = () => {
         <div>
           <Space>
             <CarOutlined style={{ color: ROUTIC_COLORS.BRIGHT_ORANGE }} />
-            <Text strong style={{ color: isLight ? ROUTIC_COLORS.DEEP_NAVY : ROUTIC_COLORS.WHITE }}>
+            <Text strong style={{ color: primaryInk }}>
               {r.specs?.year} {r.specs?.make} {r.specs?.model}
             </Text>
           </Space>
-          <div style={{ fontSize: 11, color: ROUTIC_COLORS.SLATE_GRAY, marginTop: 2 }}>
-            Plate: <Text code>{r.plateNumber || 'N/A'}</Text> · {r.specs?.transmission}
+          <div style={{ fontSize: 12, color: secondaryInk, marginTop: 2 }}>
+            Plate: <Text code>{r.plateNumber || 'N/A'}</Text> — {r.specs?.transmission}
           </div>
         </div>
       ),
@@ -196,7 +201,7 @@ export const VehicleListPage: React.FC = () => {
       title: 'Location',
       key: 'location',
       render: (_: unknown, r: VehicleItem) => (
-        <Text style={{ color: isLight ? ROUTIC_COLORS.SLATE_GRAY : ROUTIC_COLORS.MUTED_LAVENDER }}>
+        <Text style={{ color: secondaryInk }}>
           {r.location?.publicApproximate?.city}, {r.location?.publicApproximate?.state}
         </Text>
       ),
@@ -207,7 +212,7 @@ export const VehicleListPage: React.FC = () => {
       render: (_: unknown, r: VehicleItem) => {
         const rateNgn = (r.pricing?.dailyRate || 0) / 100;
         return (
-          <Text strong style={{ color: ROUTIC_COLORS.BRIGHT_ORANGE }}>
+          <Text strong className="routic-numeral" style={{ color: ROUTIC_COLORS.BRIGHT_ORANGE }}>
             ₦{rateNgn.toLocaleString()}
           </Text>
         );
@@ -230,12 +235,12 @@ export const VehicleListPage: React.FC = () => {
               st === 'APPROVED'
                 ? ROUTIC_COLORS.PALE_LAVENDER
                 : isLight
-                ? ROUTIC_COLORS.OFF_WHITE_GRAY
+                ? ROUTIC_COLORS.CREAM_SURFACE
                 : ROUTIC_COLORS.MIDNIGHT_BLUE,
             color:
               st === 'APPROVED'
-                ? ROUTIC_COLORS.ROYAL_NAVY
-                : ROUTIC_COLORS.SLATE_GRAY,
+                ? ROUTIC_COLORS.DEEP_NAVY
+                : secondaryInk,
             border: 'none',
             fontWeight: 600,
           }}
@@ -249,7 +254,7 @@ export const VehicleListPage: React.FC = () => {
       dataIndex: 'createdAt',
       key: 'createdAt',
       render: (date: string) => (
-        <Text style={{ color: isLight ? ROUTIC_COLORS.SLATE_GRAY : ROUTIC_COLORS.MUTED_LAVENDER }}>
+        <Text className="routic-numeral" style={{ color: secondaryInk }}>
           {dayjs(date).format('YYYY-MM-DD')}
         </Text>
       ),
@@ -267,7 +272,7 @@ export const VehicleListPage: React.FC = () => {
           style={{
             backgroundColor: ROUTIC_COLORS.BRIGHT_ORANGE,
             borderColor: ROUTIC_COLORS.BRIGHT_ORANGE,
-            color: ROUTIC_COLORS.WHITE,
+            color: ROUTIC_COLORS.WARM_PARCHMENT,
             fontWeight: 600,
           }}
         >
@@ -278,36 +283,44 @@ export const VehicleListPage: React.FC = () => {
   ];
 
   return (
-    <div style={{ maxWidth: 1400, margin: '0 auto' }}>
+    <div style={{ maxWidth: 1360, margin: '0 auto' }}>
       <div
         style={{
           display: 'flex',
           justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: 20,
+          alignItems: 'flex-end',
+          marginBottom: 24,
           flexWrap: 'wrap',
           gap: 16,
         }}
       >
         <div>
+          <span
+            className="routic-eyebrow"
+            style={{ color: ROUTIC_COLORS.BRIGHT_ORANGE, marginBottom: 6 }}
+          >
+            Phase 3 Active — Fleet Governance
+          </span>
           <Title
-            level={3}
+            level={2}
             style={{
-              margin: 0,
-              color: isLight ? ROUTIC_COLORS.DEEP_NAVY : ROUTIC_COLORS.WHITE,
-              fontWeight: 700,
+              margin: '0 0 6px 0',
+              color: primaryInk,
             }}
           >
-            Vehicle Supply & Listings Queue
+            Vehicle Supply &amp; Listings Queue
           </Title>
-          <Text
+          <Paragraph
+            className="routic-prose"
             style={{
-              color: isLight ? ROUTIC_COLORS.SLATE_GRAY : ROUTIC_COLORS.MUTED_LAVENDER,
-              fontSize: 13,
+              color: secondaryInk,
+              fontSize: 14,
+              margin: 0,
             }}
           >
-            Phase 3 Active · Review vehicle specifications, photo verification, and pricing
-          </Text>
+            Review vehicle specifications, exterior and interior inspection media, daily
+            tariffs, and security deposit allocations.
+          </Paragraph>
         </div>
 
         <Space direction="horizontal" size={12}>
@@ -316,11 +329,11 @@ export const VehicleListPage: React.FC = () => {
             onClick={() => fetchVehicles()}
             loading={loading}
             style={{
-              borderColor: isLight ? ROUTIC_COLORS.LIGHT_BLUE_GRAY : ROUTIC_COLORS.ROYAL_NAVY,
-              color: isLight ? ROUTIC_COLORS.DEEP_NAVY : ROUTIC_COLORS.WHITE,
+              borderColor: isLight ? ROUTIC_COLORS.SAND_RULE : ROUTIC_COLORS.ROYAL_NAVY,
+              color: primaryInk,
             }}
           >
-            Refresh
+            Refresh Queue
           </Button>
         </Space>
       </div>
@@ -329,8 +342,8 @@ export const VehicleListPage: React.FC = () => {
         variant="outlined"
         style={{
           borderRadius: 12,
-          backgroundColor: isLight ? ROUTIC_COLORS.WHITE : ROUTIC_COLORS.DEEP_NAVY,
-          borderColor: isLight ? ROUTIC_COLORS.LIGHT_BLUE_GRAY : ROUTIC_COLORS.ROYAL_NAVY,
+          backgroundColor: cardSurface,
+          borderColor: cardBorder,
         }}
       >
         <div
@@ -338,7 +351,7 @@ export const VehicleListPage: React.FC = () => {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            marginBottom: 16,
+            marginBottom: 18,
             flexWrap: 'wrap',
             gap: 12,
           }}
@@ -350,7 +363,7 @@ export const VehicleListPage: React.FC = () => {
                 setListingStatus(val);
                 setPage(1);
               }}
-              style={{ width: 180 }}
+              style={{ width: 195 }}
               options={[
                 { label: 'All Listing Statuses', value: 'ALL' },
                 { label: 'Pending Review', value: 'PENDING_REVIEW' },
@@ -367,7 +380,7 @@ export const VehicleListPage: React.FC = () => {
                 setVerificationStatus(val);
                 setPage(1);
               }}
-              style={{ width: 180 }}
+              style={{ width: 195 }}
               options={[
                 { label: 'All Verifications', value: 'ALL' },
                 { label: 'Approved', value: 'APPROVED' },
@@ -377,13 +390,8 @@ export const VehicleListPage: React.FC = () => {
             />
           </Space>
 
-          <Text
-            style={{
-              color: isLight ? ROUTIC_COLORS.SLATE_GRAY : ROUTIC_COLORS.MUTED_LAVENDER,
-              fontSize: 13,
-            }}
-          >
-            Total: <Text strong>{total}</Text> vehicles
+          <Text className="routic-numeral" style={{ color: secondaryInk, fontSize: 13 }}>
+            Total: <Text strong style={{ color: primaryInk }}>{total}</Text> vehicles
           </Text>
         </div>
 
@@ -396,20 +404,20 @@ export const VehicleListPage: React.FC = () => {
           pagination={false}
           locale={{
             emptyText: (
-              <div style={{ padding: '32px 0', textAlign: 'center' }}>
+              <div style={{ padding: '40px 0', textAlign: 'center' }}>
                 <CarOutlined
-                  style={{ fontSize: 40, color: ROUTIC_COLORS.MUTED_BLUE_GRAY, marginBottom: 12 }}
+                  style={{ fontSize: 38, color: ROUTIC_COLORS.MUTED_BLUE_GRAY, marginBottom: 12 }}
                 />
                 <br />
-                <Text style={{ color: ROUTIC_COLORS.SLATE_GRAY }}>
-                  No vehicles found matching current filters.
+                <Text className="routic-serif-italic" style={{ color: secondaryInk, fontSize: 15 }}>
+                  No vehicles found matching the current filters.
                 </Text>
               </div>
             ),
           }}
         />
 
-        <div style={{ marginTop: 16, display: 'flex', justifyContent: 'flex-end' }}>
+        <div style={{ marginTop: 18, display: 'flex', justifyContent: 'flex-end' }}>
           <Pagination
             current={page}
             pageSize={limit}

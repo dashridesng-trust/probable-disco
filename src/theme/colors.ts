@@ -1,18 +1,29 @@
 /**
- * Routic Admin Portal — Strict 21-Color HEX Palette.
+ * Routic Admin Portal — Editorial Palette Tokens.
  *
- * ABSOLUTE RULE: No other color values (HEX, RGB, HSL, named CSS colors)
- * are permitted in this application. Every visual element must map to
- * one of these 21 tokens.
+ * Combines docs/font.md warm parchment/cream surfaces & deep charcoal ink
+ * with Routic's signature brand accents (#FF5B1A, #F5A623, #07153F),
+ * deliberately avoiding pure #FFFFFF and #000000.
  */
 
 export const ROUTIC_COLORS = {
+  // Routic Signature Brand Accents
   BRIGHT_ORANGE: '#FF5B1A',
   GOLDEN_AMBER: '#F5A623',
   DEEP_NAVY: '#07153F',
   DARK_NAVY: '#0C1636',
   MIDNIGHT_BLUE: '#0B1C50',
   ROYAL_NAVY: '#172B66',
+
+  // Editorial Parchment & Charcoal Ink (font.md)
+  WARM_PARCHMENT: '#F5F4ED',
+  CREAM_SURFACE: '#F4F1EA',
+  WARM_IVORY: '#FAF9F5',
+  CHARCOAL_INK: '#141413',
+  WARM_STONE: '#E6E2D6',
+  SAND_RULE: '#D8D3C4',
+
+  // Supporting Neutral & Lavender Tokens
   SLATE_GRAY: '#687189',
   MUTED_BLUE_GRAY: '#8B91A3',
   COOL_GRAY: '#9097A9',
@@ -24,18 +35,11 @@ export const ROUTIC_COLORS = {
   LIGHT_GRAY: '#DFE2E9',
   COOL_LIGHT_GRAY: '#E2E5EB',
   PALE_GRAY: '#E8EAF0',
-  FRAME_BACKGROUND_GRAY: '#E9EBEF',
-  OFF_WHITE_GRAY: '#EEF0F4',
-  SOFT_OFF_WHITE: '#F5F6F8',
-  WHITE: '#FFFFFF',
+  FRAME_BACKGROUND_GRAY: '#F5F4ED',
+  OFF_WHITE_GRAY: '#F4F1EA',
+  SOFT_OFF_WHITE: '#F5F4ED',
+  WHITE: '#FAF9F5',
 } as const;
 
 export type RouticColorName = keyof typeof ROUTIC_COLORS;
 export type RouticColorHex = (typeof ROUTIC_COLORS)[RouticColorName];
-
-/**
- * Validates that an arbitrary string is one of the approved 21 HEX colors.
- */
-export function isApprovedColor(hex: string): hex is RouticColorHex {
-  return Object.values(ROUTIC_COLORS).includes(hex.toUpperCase() as RouticColorHex);
-}
