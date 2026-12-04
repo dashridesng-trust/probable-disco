@@ -1,6 +1,7 @@
-import React, { createContext, useContext, useEffect } from 'react';
+import React, { createContext, useContext, useLayoutEffect, useRef } from 'react';
 import { useAuth, useUser, useClerk } from '@clerk/clerk-react';
 import type { AuthProvider } from '@refinedev/core';
+import { Spin } from 'antd';
 import { setAuthTokenGetter } from '../api/client';
 
 export interface ClerkAuthContextType {
@@ -19,18 +20,43 @@ export const RouticClerkProvider: React.FC<{ children: React.ReactNode }> = ({
   const { getToken, isLoaded, isSignedIn } = useAuth();
   const { user } = useUser();
 
-  useEffect(() => {
+  const authRef = useRef({ getToken, isSignedIn, isLoaded });
+  authRef.current = { getToken, isSignedIn, isLoaded };
+
+  // Register synchronously before any child effects fire to avoid initial 401 race
+  useLayoutEffect(() => {
     setAuthTokenGetter(async () => {
-      if (!isSignedIn) return null;
-      return getToken();
+      if (!authRef.current.isLoaded || !authRef.current.isSignedIn) return null;
+      return authRef.current.getToken();
     });
-  }, [getToken, isSignedIn]);
+  }, []);
+
+  setAuthTokenGetter(async () => {
+    if (!authRef.current.isLoaded || !authRef.current.isSignedIn) return null;
+    return authRef.current.getToken();
+  });
 
   const role = user?.publicMetadata?.['role'] as string | undefined;
-  const isAdmin = isSignedIn && (role === 'ADMIN' || role === 'admin');
+  const isAdmin = Boolean(isSignedIn && (role === 'ADMIN' || role === 'admin'));
+
+  if (!isLoaded) {
+    return (
+      <div
+        style={{
+          minHeight: '100vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: '#F5F4ED',
+        }}
+      >
+        <Spin size="large" />
+      </div>
+    );
+  }
 
   return (
-    <ClerkAuthContext.Provider value={{ isAdmin: !!isAdmin, isLoading: !isLoaded }}>
+    <ClerkAuthContext.Provider value={{ isAdmin, isLoading: !isLoaded }}>
       {children}
     </ClerkAuthContext.Provider>
   );

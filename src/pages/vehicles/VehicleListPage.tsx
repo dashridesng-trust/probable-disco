@@ -104,8 +104,9 @@ export const VehicleListPage: React.FC = () => {
 
       const res = await apiClient.get('/vehicles/admin/queue', { params });
       if (res.data?.success) {
-        setData(res.data.data || []);
-        setTotal(res.data.total || 0);
+        const rows = res.data.vehicles ?? res.data.data ?? [];
+        setData(Array.isArray(rows) ? rows : []);
+        setTotal(res.data.total ?? rows.length ?? 0);
       }
     } catch (err: unknown) {
       const errorMsg =

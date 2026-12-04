@@ -12,10 +12,8 @@ import {
   Form,
   Input,
   Select,
-  DatePicker,
   Image,
   App,
-  Divider,
 } from 'antd';
 import {
   ArrowLeftOutlined,
@@ -23,7 +21,6 @@ import {
   CloseCircleOutlined,
   ExclamationCircleOutlined,
   EnvironmentOutlined,
-  CalendarOutlined,
 } from '@ant-design/icons';
 import { useParams, useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
@@ -79,26 +76,13 @@ export const VerificationDetailPage: React.FC = () => {
     if (!id) return;
     setSubmittingReview(true);
     try {
-      const payload: Record<string, any> = {
+      const payload: Record<string, string> = {
         status: values.status,
-        decisionReason: values.decisionReason,
-        reviewNotes: values.reviewNotes,
+        decisionReason: values.decisionReason?.trim(),
       };
 
-      if (values.driverLicenseExpiryDate) {
-        payload.driverLicenseExpiryDate = values.driverLicenseExpiryDate.toISOString();
-      }
-      if (values.vehicleLicenseExpiryDate) {
-        payload.vehicleLicenseExpiryDate = values.vehicleLicenseExpiryDate.toISOString();
-      }
-      if (values.roadWorthinessExpiryDate) {
-        payload.roadWorthinessExpiryDate = values.roadWorthinessExpiryDate.toISOString();
-      }
-      if (values.insuranceExpiryDate) {
-        payload.insuranceExpiryDate = values.insuranceExpiryDate.toISOString();
-      }
-      if (values.hackneyPermitExpiryDate) {
-        payload.hackneyPermitExpiryDate = values.hackneyPermitExpiryDate.toISOString();
+      if (values.reviewNotes?.trim()) {
+        payload.reviewNotes = values.reviewNotes.trim();
       }
 
       const res = await apiClient.patch(`/verifications/${id}/review`, payload);
@@ -460,7 +444,10 @@ export const VerificationDetailPage: React.FC = () => {
           <Form.Item
             name="decisionReason"
             label="Decision Reason (Mandatory Audit Code)"
-            rules={[{ required: true, message: 'Decision reason is required for compliance audit' }]}
+            rules={[
+              { required: true, message: 'Decision reason is required for compliance audit' },
+              { min: 5, message: 'Decision reason must be at least 5 characters long' },
+            ]}
           >
             <Input placeholder="e.g., Valid driver’s license verified on FRSC / NIID Portal" />
           </Form.Item>
@@ -471,33 +458,6 @@ export const VerificationDetailPage: React.FC = () => {
               placeholder="Private notes for the compliance audit trail"
             />
           </Form.Item>
-
-          <Divider orientation="left" plain>
-            <CalendarOutlined /> Document Expiry Dates (Audit &amp; Reverification)
-          </Divider>
-
-          <Row gutter={12}>
-            <Col span={12}>
-              <Form.Item name="driverLicenseExpiryDate" label="Driver’s License Expiry">
-                <DatePicker style={{ width: '100%' }} />
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item name="insuranceExpiryDate" label="Insurance Expiry">
-                <DatePicker style={{ width: '100%' }} />
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item name="roadWorthinessExpiryDate" label="Roadworthiness Expiry">
-                <DatePicker style={{ width: '100%' }} />
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item name="vehicleLicenseExpiryDate" label="Vehicle License Expiry">
-                <DatePicker style={{ width: '100%' }} />
-              </Form.Item>
-            </Col>
-          </Row>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 16 }}>
             <Button onClick={() => setIsReviewModalVisible(false)}>Cancel</Button>

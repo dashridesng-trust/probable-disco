@@ -78,13 +78,15 @@ export const VehicleDetailPage: React.FC = () => {
     if (!id) return;
     setSubmittingReview(true);
     try {
-      const payload: Record<string, any> = {
+      const payload: Record<string, unknown> = {
         action: values.action,
-        decisionReason: values.decisionReason,
-        reviewNotes: values.reviewNotes,
       };
 
-      if (values.securityDepositNgn) {
+      if (values.reason?.trim()) {
+        payload.reason = values.reason.trim();
+      }
+
+      if (values.securityDepositNgn !== undefined && values.securityDepositNgn !== null) {
         // Convert NGN to kobo
         payload.securityDepositAmount = Math.round(values.securityDepositNgn * 100);
       }
@@ -424,11 +426,14 @@ export const VehicleDetailPage: React.FC = () => {
           </Form.Item>
 
           <Form.Item
-            name="decisionReason"
+            name="reason"
             label="Decision Reason (Mandatory Compliance Reason)"
             rules={[{ required: true, message: 'Reason is required for the audit trail' }]}
           >
-            <Input placeholder="e.g., Valid documents, clear inspection photos, roadworthy" />
+            <TextArea
+              rows={3}
+              placeholder="e.g., Valid documents, clear inspection photos, roadworthy"
+            />
           </Form.Item>
 
           <Form.Item
@@ -443,10 +448,6 @@ export const VehicleDetailPage: React.FC = () => {
               parser={(value) => (value ? Number(value.replace(/₦\s?|(,*)/g, '')) : 0) as any}
               min={0}
             />
-          </Form.Item>
-
-          <Form.Item name="reviewNotes" label="Internal Review Notes (Not Customer Visible)">
-            <TextArea rows={3} placeholder="Private notes for the compliance audit" />
           </Form.Item>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 16 }}>

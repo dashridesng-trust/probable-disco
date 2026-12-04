@@ -97,8 +97,9 @@ export const VerificationListPage: React.FC = () => {
 
       const res = await apiClient.get('/verifications', { params });
       if (res.data?.success) {
-        setData(res.data.data || []);
-        setTotal(res.data.total || 0);
+        const rows = res.data.cases ?? res.data.data ?? [];
+        setData(Array.isArray(rows) ? rows : []);
+        setTotal(res.data.total ?? rows.length ?? 0);
       }
     } catch (err: unknown) {
       const errorMsg =
@@ -203,10 +204,27 @@ export const VerificationListPage: React.FC = () => {
       ),
     },
     {
-      title: 'Applicant Category',
-      dataIndex: 'applicantType',
-      key: 'applicantType',
-      render: (val: string) => <Text style={{ color: secondaryInk }}>{val}</Text>,
+      title: 'Applicant',
+      key: 'applicant',
+      render: (_: unknown, record: VerificationItem) => {
+        const applicant =
+          record.userId && typeof record.userId === 'object' ? record.userId : null;
+        return (
+          <div>
+            <Text strong style={{ color: primaryInk, display: 'block' }}>
+              {applicant
+                ? `${applicant.firstName || ''} ${applicant.lastName || ''}`.trim() ||
+                  applicant.email ||
+                  'Registered User'
+                : 'Registered User'}
+            </Text>
+            <Text style={{ fontSize: 12, color: secondaryInk }}>
+              {applicant?.email ? `${applicant.email} — ` : ''}
+              {record.applicantType}
+            </Text>
+          </div>
+        );
+      },
     },
     {
       title: 'Documents Submitted',
