@@ -8,12 +8,24 @@ import {
   Select,
   Typography,
   Pagination,
+  Modal,
+  Form,
+  Input,
+  InputNumber,
+  Row,
+  Col,
+  Switch,
+  Image,
+  Divider,
   App,
 } from 'antd';
 import {
   EyeOutlined,
+  EditOutlined,
   ReloadOutlined,
   CarOutlined,
+  PlusOutlined,
+  DeleteOutlined,
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
@@ -35,8 +47,12 @@ export interface VehicleItem {
     make: string;
     model: string;
     year: number;
+    color?: string;
     transmission: string;
     fuelType: string;
+    seats?: number;
+    doors?: number;
+    bodyType?: string;
   };
   pricing: {
     dailyRate: number; // in kobo
@@ -44,6 +60,19 @@ export interface VehicleItem {
     securityDepositRequested?: boolean;
     currency: string;
   };
+  policies?: {
+    minRentalDays?: number;
+    maxRentalDays?: number;
+    fuelPolicy?: string;
+  };
+  description?: string;
+  vin?: string;
+  media?: Array<{
+    url: string;
+    publicId?: string;
+    type: string;
+    isPrimary?: boolean;
+  }>;
   location: {
     publicApproximate: {
       neighborhood: string;
@@ -87,6 +116,105 @@ export const VehicleListPage: React.FC = () => {
   const [limit, setLimit] = useState(10);
   const [listingStatus, setListingStatus] = useState<string>('ALL');
   const [verificationStatus, setVerificationStatus] = useState<string>('ALL');
+  const [editingVehicle, setEditingVehicle] = useState<VehicleItem | null>(null);
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [editForm] = Form.useForm();
+
+  const openEditModal = (vehicle: VehicleItem) => {
+    setEditingVehicle(vehicle);
+    editForm.setFieldsValue({
+      make: vehicle.specs?.make,
+      model: vehicle.specs?.model,
+      year: vehicle.specs?.year,
+      color: vehicle.specs?.color,
+      transmission: vehicle.specs?.transmission,
+      fuelType: vehicle.specs?.fuelType,
+      bodyType: vehicle.specs?.bodyType,
+      seats: vehicle.specs?.seats,
+      doors: vehicle.specs?.doors,
+      plateNumber: vehicle.plateNumber,
+      vin: vehicle.vin,
+      dailyRateNgn: vehicle.pricing?.dailyRate ? vehicle.pricing.dailyRate / 100 : undefined,
+      minRentalDays: vehicle.policies?.minRentalDays,
+      maxRentalDays: vehicle.policies?.maxRentalDays,
+      fuelPolicy: vehicle.policies?.fuelPolicy,
+      description: vehicle.description,
+      media: Array.isArray(vehicle.media)
+        ? vehicle.media.map((m) => ({
+            url: m.url,
+            publicId: m.publicId || '',
+            type: m.type || 'OTHER',
+            isPrimary: Boolean(m.isPrimary),
+          }))
+        : [],
+    });
+  };
+
+  const handleEditSubmit = async (values: any) => {
+    if (!editingVehicle) return;
+    setSavingEdit(true);
+    try {
+      const specs: Record<string, unknown> = {};
+      if (values.make?.trim()) specs.make = values.make.trim();
+      if (values.model?.trim()) specs.model = values.model.trim();
+      if (values.year !== undefined && values.year !== null) specs.year = Number(values.year);
+      if (values.color?.trim()) specs.color = values.color.trim();
+      if (values.transmission) specs.transmission = values.transmission;
+      if (values.fuelType) specs.fuelType = values.fuelType;
+      if (values.bodyType) specs.bodyType = values.bodyType;
+      if (values.seats !== undefined && values.seats !== null) specs.seats = Number(values.seats);
+      if (values.doors !== undefined && values.doors !== null) specs.doors = Number(values.doors);
+
+      const payload: Record<string, unknown> = {};
+      if (Object.keys(specs).length > 0) payload.specs = specs;
+      if (values.plateNumber?.trim()) payload.plateNumber = values.plateNumber.trim().toUpperCase();
+      if (values.vin?.trim()) payload.vin = values.vin.trim().toUpperCase();
+      if (values.description !== undefined) payload.description = values.description?.trim();
+
+      if (values.dailyRateNgn !== undefined && values.dailyRateNgn !== null) {
+        payload.pricing = {
+          dailyRate: Math.round(Number(values.dailyRateNgn) * 100),
+        };
+      }
+
+      const policies: Record<string, unknown> = {};
+      if (values.minRentalDays !== undefined && values.minRentalDays !== null) {
+        policies.minRentalDays = Number(values.minRentalDays);
+      }
+      if (values.maxRentalDays !== undefined && values.maxRentalDays !== null) {
+        policies.maxRentalDays = Number(values.maxRentalDays);
+      }
+      if (values.fuelPolicy) policies.fuelPolicy = values.fuelPolicy;
+      if (Object.keys(policies).length > 0) payload.policies = policies;
+
+      if (Array.isArray(values.media)) {
+        payload.media = values.media
+          .filter((item: any) => item?.url?.trim() && item?.publicId?.trim())
+          .map((item: any) => ({
+            url: item.url.trim(),
+            publicId: item.publicId.trim(),
+            type: item.type || 'OTHER',
+            isPrimary: Boolean(item.isPrimary),
+          }));
+      }
+
+      const res = await apiClient.patch(`/vehicles/admin/${editingVehicle._id}`, payload);
+      if (res.data?.success) {
+        message.success('Vehicle listing updated successfully.');
+        setEditingVehicle(null);
+        editForm.resetFields();
+        fetchVehicles();
+      }
+    } catch (err: unknown) {
+      const errorMsg =
+        err && typeof err === 'object' && 'message' in err
+          ? String((err as { message: string }).message)
+          : 'Failed to update vehicle listing';
+      message.error(errorMsg);
+    } finally {
+      setSavingEdit(false);
+    }
+  };
 
   const fetchVehicles = useCallback(async () => {
     setLoading(true);
@@ -265,20 +393,38 @@ export const VehicleListPage: React.FC = () => {
       key: 'actions',
       align: 'right' as const,
       render: (_: unknown, record: VehicleItem) => (
-        <Button
-          type="primary"
-          size="small"
-          icon={<EyeOutlined />}
-          onClick={() => navigate(`/vehicles/${record._id}`, { state: { vehicle: record } })}
-          style={{
-            backgroundColor: ROUTIC_COLORS.BRIGHT_ORANGE,
-            borderColor: ROUTIC_COLORS.BRIGHT_ORANGE,
-            color: ROUTIC_COLORS.WARM_PARCHMENT,
-            fontWeight: 600,
-          }}
-        >
-          Inspect Listing
-        </Button>
+        <Space size={8} wrap={false}>
+          <Button
+            type="default"
+            size="small"
+            icon={<EditOutlined />}
+            onClick={() => openEditModal(record)}
+            style={{
+              borderColor: isLight ? ROUTIC_COLORS.DEEP_NAVY : ROUTIC_COLORS.ROYAL_NAVY,
+              backgroundColor: isLight ? ROUTIC_COLORS.WARM_IVORY : ROUTIC_COLORS.MIDNIGHT_BLUE,
+              color: isLight ? ROUTIC_COLORS.DEEP_NAVY : ROUTIC_COLORS.WARM_PARCHMENT,
+              fontWeight: 600,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            Edit
+          </Button>
+          <Button
+            type="primary"
+            size="small"
+            icon={<EyeOutlined />}
+            onClick={() => navigate(`/vehicles/${record._id}`, { state: { vehicle: record } })}
+            style={{
+              backgroundColor: ROUTIC_COLORS.BRIGHT_ORANGE,
+              borderColor: ROUTIC_COLORS.BRIGHT_ORANGE,
+              color: ROUTIC_COLORS.WARM_PARCHMENT,
+              fontWeight: 600,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            Inspect Listing
+          </Button>
+        </Space>
       ),
     },
   ];
@@ -403,6 +549,7 @@ export const VehicleListPage: React.FC = () => {
           dataSource={data}
           loading={loading}
           pagination={false}
+          scroll={{ x: 'max-content' }}
           locale={{
             emptyText: (
               <div style={{ padding: '40px 0', textAlign: 'center' }}>
@@ -432,6 +579,328 @@ export const VehicleListPage: React.FC = () => {
           />
         </div>
       </Card>
+
+      {/* Admin Edit Vehicle Modal */}
+      <Modal
+        title={
+          editingVehicle
+            ? `Edit Vehicle — ${editingVehicle.specs?.year} ${editingVehicle.specs?.make} ${editingVehicle.specs?.model}`
+            : 'Edit Vehicle'
+        }
+        open={Boolean(editingVehicle)}
+        onCancel={() => {
+          setEditingVehicle(null);
+          editForm.resetFields();
+        }}
+        footer={null}
+        width={680}
+        destroyOnHidden
+      >
+        <Form form={editForm} layout="vertical" onFinish={handleEditSubmit}>
+          <Row gutter={12}>
+            <Col xs={24} sm={8}>
+              <Form.Item name="make" label="Make" rules={[{ required: true, message: 'Make is required' }]}>
+                <Input placeholder="Toyota" />
+              </Form.Item>
+            </Col>
+            <Col xs={24} sm={8}>
+              <Form.Item name="model" label="Model" rules={[{ required: true, message: 'Model is required' }]}>
+                <Input placeholder="Camry" />
+              </Form.Item>
+            </Col>
+            <Col xs={12} sm={4}>
+              <Form.Item name="year" label="Year" rules={[{ required: true, message: 'Required' }]}>
+                <InputNumber style={{ width: '100%' }} min={1990} max={2035} />
+              </Form.Item>
+            </Col>
+            <Col xs={12} sm={4}>
+              <Form.Item name="color" label="Color">
+                <Input placeholder="Black" />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Row gutter={12}>
+            <Col xs={24} sm={8}>
+              <Form.Item name="plateNumber" label="Plate Number" rules={[{ required: true, message: 'Required' }]}>
+                <Input placeholder="ABC-123XY" />
+              </Form.Item>
+            </Col>
+            <Col xs={24} sm={8}>
+              <Form.Item name="vin" label="VIN">
+                <Input placeholder="Vehicle Identification Number" />
+              </Form.Item>
+            </Col>
+            <Col xs={24} sm={8}>
+              <Form.Item name="dailyRateNgn" label="Daily Rate (NGN)" rules={[{ required: true, message: 'Required' }]}>
+                <InputNumber
+                  style={{ width: '100%' }}
+                  min={1}
+                  formatter={(value) => `₦ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                  parser={(value) => (value ? Number(value.replace(/₦\s?|(,*)/g, '')) : 0) as any}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Row gutter={12}>
+            <Col xs={12} sm={6}>
+              <Form.Item name="transmission" label="Transmission">
+                <Select
+                  options={[
+                    { label: 'Automatic', value: 'AUTOMATIC' },
+                    { label: 'Manual', value: 'MANUAL' },
+                  ]}
+                />
+              </Form.Item>
+            </Col>
+            <Col xs={12} sm={6}>
+              <Form.Item name="fuelType" label="Fuel Type">
+                <Select
+                  options={[
+                    { label: 'Petrol', value: 'PETROL' },
+                    { label: 'Diesel', value: 'DIESEL' },
+                    { label: 'Hybrid', value: 'HYBRID' },
+                    { label: 'Electric', value: 'ELECTRIC' },
+                  ]}
+                />
+              </Form.Item>
+            </Col>
+            <Col xs={12} sm={6}>
+              <Form.Item name="bodyType" label="Body Type">
+                <Select
+                  options={[
+                    { label: 'Sedan', value: 'SEDAN' },
+                    { label: 'SUV', value: 'SUV' },
+                    { label: 'Hatchback', value: 'HATCHBACK' },
+                    { label: 'Truck', value: 'TRUCK' },
+                    { label: 'Van', value: 'VAN' },
+                    { label: 'Coupe', value: 'COUPE' },
+                    { label: 'Convertible', value: 'CONVERTIBLE' },
+                    { label: 'Wagon', value: 'WAGON' },
+                  ]}
+                />
+              </Form.Item>
+            </Col>
+            <Col xs={12} sm={6}>
+              <Form.Item name="fuelPolicy" label="Fuel Policy">
+                <Select
+                  options={[
+                    { label: 'Same to Same', value: 'SAME_TO_SAME' },
+                    { label: 'Full to Full', value: 'FULL_TO_FULL' },
+                  ]}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Row gutter={12}>
+            <Col xs={12} sm={6}>
+              <Form.Item name="seats" label="Seats">
+                <InputNumber style={{ width: '100%' }} min={1} max={30} />
+              </Form.Item>
+            </Col>
+            <Col xs={12} sm={6}>
+              <Form.Item name="doors" label="Doors">
+                <InputNumber style={{ width: '100%' }} min={2} max={6} />
+              </Form.Item>
+            </Col>
+            <Col xs={12} sm={6}>
+              <Form.Item name="minRentalDays" label="Min Rental Days">
+                <InputNumber style={{ width: '100%' }} min={1} />
+              </Form.Item>
+            </Col>
+            <Col xs={12} sm={6}>
+              <Form.Item name="maxRentalDays" label="Max Rental Days">
+                <InputNumber style={{ width: '100%' }} min={1} />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Form.Item name="description" label="Listing Description">
+            <Input.TextArea rows={3} placeholder="Vehicle description..." />
+          </Form.Item>
+
+          <Divider orientation="left" plain>
+            Vehicle Media Photos
+          </Divider>
+
+          <Form.List name="media">
+            {(fields, { add, remove }) => (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 16 }}>
+                {fields.map(({ key, name, ...restField }) => (
+                  <Card
+                    key={key}
+                    size="small"
+                    variant="outlined"
+                    style={{
+                      borderRadius: 10,
+                      backgroundColor: isLight
+                        ? ROUTIC_COLORS.CREAM_SURFACE
+                        : ROUTIC_COLORS.MIDNIGHT_BLUE,
+                      borderColor: cardBorder,
+                    }}
+                  >
+                    <Row gutter={[10, 10]} align="middle">
+                      <Col xs={24} sm={5}>
+                        <Form.Item
+                          noStyle
+                          shouldUpdate={(prev, cur) =>
+                            prev?.media?.[name]?.url !== cur?.media?.[name]?.url
+                          }
+                        >
+                          {({ getFieldValue }) => {
+                            const url = getFieldValue(['media', name, 'url']);
+                            return url ? (
+                              <Image
+                                src={url}
+                                alt="Vehicle media"
+                                width={84}
+                                height={58}
+                                style={{
+                                  objectFit: 'cover',
+                                  borderRadius: 6,
+                                  border: `1px solid ${cardBorder}`,
+                                }}
+                              />
+                            ) : (
+                              <div
+                                style={{
+                                  width: 84,
+                                  height: 58,
+                                  borderRadius: 6,
+                                  border: `1px dashed ${cardBorder}`,
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  fontSize: 11,
+                                  color: secondaryInk,
+                                }}
+                              >
+                                No Preview
+                              </div>
+                            );
+                          }}
+                        </Form.Item>
+                      </Col>
+
+                      <Col xs={24} sm={19}>
+                        <Row gutter={[8, 8]}>
+                          <Col xs={24} sm={10}>
+                            <Form.Item
+                              {...restField}
+                              name={[name, 'type']}
+                              label="Angle / Type"
+                              rules={[{ required: true, message: 'Type required' }]}
+                              style={{ marginBottom: 4 }}
+                            >
+                              <Select
+                                size="small"
+                                options={[
+                                  { label: 'Exterior Front', value: 'EXTERIOR_FRONT' },
+                                  { label: 'Exterior Back', value: 'EXTERIOR_BACK' },
+                                  { label: 'Exterior Left', value: 'EXTERIOR_LEFT' },
+                                  { label: 'Exterior Right', value: 'EXTERIOR_RIGHT' },
+                                  { label: 'Interior Cabin', value: 'INTERIOR_CABIN' },
+                                  { label: 'Odometer', value: 'ODOMETER' },
+                                  { label: 'Other', value: 'OTHER' },
+                                ]}
+                              />
+                            </Form.Item>
+                          </Col>
+                          <Col xs={12} sm={8}>
+                            <Form.Item
+                              {...restField}
+                              name={[name, 'isPrimary']}
+                              label="Primary"
+                              valuePropName="checked"
+                              style={{ marginBottom: 4 }}
+                            >
+                              <Switch size="small" />
+                            </Form.Item>
+                          </Col>
+                          <Col xs={12} sm={6} style={{ textAlign: 'right', paddingTop: 22 }}>
+                            <Button
+                              danger
+                              size="small"
+                              icon={<DeleteOutlined />}
+                              onClick={() => remove(name)}
+                            >
+                              Remove
+                            </Button>
+                          </Col>
+                          <Col xs={24} sm={12}>
+                            <Form.Item
+                              {...restField}
+                              name={[name, 'url']}
+                              label="Image URL"
+                              rules={[{ required: true, message: 'Image URL required' }]}
+                              style={{ marginBottom: 0 }}
+                            >
+                              <Input size="small" placeholder="https://res.cloudinary.com/..." />
+                            </Form.Item>
+                          </Col>
+                          <Col xs={24} sm={12}>
+                            <Form.Item
+                              {...restField}
+                              name={[name, 'publicId']}
+                              label="Cloudinary Public ID"
+                              rules={[{ required: true, message: 'Public ID required' }]}
+                              style={{ marginBottom: 0 }}
+                            >
+                              <Input size="small" placeholder="routic/vehicles/..." />
+                            </Form.Item>
+                          </Col>
+                        </Row>
+                      </Col>
+                    </Row>
+                  </Card>
+                ))}
+
+                <Button
+                  type="dashed"
+                  icon={<PlusOutlined />}
+                  onClick={() =>
+                    add({
+                      type: 'OTHER',
+                      url: '',
+                      publicId: '',
+                      isPrimary: false,
+                    })
+                  }
+                  block
+                >
+                  Add Vehicle Photo
+                </Button>
+              </div>
+            )}
+          </Form.List>
+
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 12 }}>
+            <Button
+              onClick={() => {
+                setEditingVehicle(null);
+                editForm.resetFields();
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="primary"
+              htmlType="submit"
+              loading={savingEdit}
+              style={{
+                backgroundColor: ROUTIC_COLORS.BRIGHT_ORANGE,
+                borderColor: ROUTIC_COLORS.BRIGHT_ORANGE,
+                color: ROUTIC_COLORS.WARM_PARCHMENT,
+                fontWeight: 600,
+              }}
+            >
+              Save Changes
+            </Button>
+          </div>
+        </Form>
+      </Modal>
     </div>
   );
 };
