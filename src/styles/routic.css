@@ -1,0 +1,181 @@
+/* ==========================================================================
+   Routic Operations Portal — Editorial Typography & Surface Stylesheet
+   ========================================================================== */
+
+:root {
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+
+  /* Fluid Modular Scale (clamp) */
+  --text-h1: clamp(1.85rem, 1.45rem + 1.45vw, 2.55rem);
+  --text-h2: clamp(1.48rem, 1.22rem + 0.95vw, 2.02rem);
+  --text-h3: clamp(1.22rem, 1.06rem + 0.58vw, 1.56rem);
+  --text-h4: clamp(1.04rem, 0.96rem + 0.28vw, 1.24rem);
+  --text-h5: clamp(0.96rem, 0.92rem + 0.16vw, 1.06rem);
+
+  /* Palette Foundations */
+  --routic-parchment: #F5F4ED;
+  --routic-cream: #F4F1EA;
+  --routic-ivory: #FAF9F5;
+  --routic-ink: #141413;
+  --routic-navy: #07153F;
+  --routic-dark-navy: #0C1636;
+  --routic-orange: #FF5B1A;
+  --routic-amber: #F5A623;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-body);
+  font-weight: 400;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--routic-parchment);
+  color: var(--routic-ink);
+}
+
+/* Display Headings — Fraunces with tight rhythm & subtle negative tracking
+   Scoped to #root with !important to permanently defeat Ant Design CSS-in-JS overrides */
+#root h1,
+#root h2,
+#root h3,
+#root h4,
+#root h5,
+#root .routic-display,
+#root .ant-typography h1,
+#root .ant-typography h2,
+#root .ant-typography h3,
+#root .ant-typography h4,
+#root .ant-typography h5,
+#root h1.ant-typography,
+#root h2.ant-typography,
+#root h3.ant-typography,
+#root h4.ant-typography,
+#root h5.ant-typography,
+#root .ant-result-title {
+  font-family: var(--font-display) !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.02em !important;
+}
+
+#root h1,
+#root h1.ant-typography {
+  font-size: var(--text-h1) !important;
+  font-weight: 600 !important;
+}
+
+#root h2,
+#root h2.ant-typography {
+  font-size: var(--text-h2) !important;
+  font-weight: 600 !important;
+}
+
+#root h3,
+#root h3.ant-typography {
+  font-size: var(--text-h3) !important;
+  font-weight: 600 !important;
+}
+
+#root h4,
+#root h4.ant-typography {
+  font-size: var(--text-h4) !important;
+  font-weight: 600 !important;
+}
+
+#root h5,
+#root h5.ant-typography {
+  font-size: var(--text-h5) !important;
+  font-weight: 600 !important;
+}
+
+#root .routic-serif-italic {
+  font-family: var(--font-display) !important;
+  font-style: italic !important;
+  font-weight: 400 !important;
+}
+
+/* Body Readability — 60ch–68ch optimal measure & 1.6 line-height */
+#root .routic-prose,
+#root .ant-typography p,
+#root p.ant-typography,
+#root .ant-alert-description {
+  font-family: var(--font-body) !important;
+  line-height: 1.6 !important;
+  max-width: 65ch;
+}
+
+/* Ensure centered Result subtitles/prose remain centered */
+#root .ant-result-subtitle .routic-prose,
+#root .ant-result-subtitle {
+  margin-left: auto;
+  margin-right: auto;
+  max-width: 65ch;
+  line-height: 1.6;
+}
+
+/* Tabular Figures for Financial & Queue Metrics */
+#root .routic-numeral,
+#root .ant-statistic-content-value,
+#root .ant-table-cell {
+  font-variant-numeric: tabular-nums;
+}
+
+#root .ant-statistic-content-value,
+#root .ant-statistic-content-value-int,
+#root .ant-statistic-content-value-decimal,
+#root .ant-statistic-content-prefix,
+#root .ant-statistic-content-suffix {
+  font-family: var(--font-display) !important;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+/* Editorial Card & Table Polish */
+#root .routic-editorial-card {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+#root .routic-editorial-card:hover {
+  box-shadow: 0 8px 24px rgba(20, 20, 19, 0.06);
+}
+
+[data-theme='dark'] #root .routic-editorial-card:hover {
+  box-shadow: 0 8px 24px rgba(7, 21, 63, 0.45);
+}
+
+/* Editorial Eyebrow Label */
+#root .routic-eyebrow {
+  font-family: var(--font-body) !important;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  display: inline-block;
+}
+
+/* Table Header Typographic Refinement */
+#root .ant-table-thead > tr > th {
+  font-family: var(--font-body) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Modal & Card Header Headings */
+#root .ant-card-head-title,
+#root .ant-modal-title {
+  font-family: var(--font-display) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.015em;
+  line-height: 1.2 !important;
+}
