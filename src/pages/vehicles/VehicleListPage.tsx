@@ -120,34 +120,82 @@ export const VehicleListPage: React.FC = () => {
   const [savingEdit, setSavingEdit] = useState(false);
   const [editForm] = Form.useForm();
 
+  const populateEditForm = useCallback(
+    (vehicle: VehicleItem) => {
+      editForm.setFieldsValue({
+        make: vehicle.specs?.make,
+        model: vehicle.specs?.model,
+        year: vehicle.specs?.year,
+        color: vehicle.specs?.color,
+        transmission: vehicle.specs?.transmission,
+        fuelType: vehicle.specs?.fuelType,
+        bodyType: vehicle.specs?.bodyType,
+        seats: vehicle.specs?.seats,
+        doors: vehicle.specs?.doors,
+        plateNumber: vehicle.plateNumber,
+        vin: vehicle.vin,
+        dailyRateNgn: vehicle.pricing?.dailyRate ? vehicle.pricing.dailyRate / 100 : undefined,
+        minRentalDays: vehicle.policies?.minRentalDays,
+        maxRentalDays: vehicle.policies?.maxRentalDays,
+        fuelPolicy: vehicle.policies?.fuelPolicy,
+        description: vehicle.description,
+        media: Array.isArray(vehicle.media)
+          ? vehicle.media.map((m) => ({
+              url: m.url,
+              publicId: m.publicId || '',
+              type: m.type || 'OTHER',
+              isPrimary: Boolean(m.isPrimary),
+            }))
+          : [],
+      });
+    },
+    [editForm],
+  );
+
+  useEffect(() => {
+    if (!editingVehicle) return;
+    // Populate after Modal mounts so Form.List("media") receives initial rows reliably
+    populateEditForm(editingVehicle);
+
+    if (!editingVehicle.media?.length) {
+      let cancelled = false;
+      apiClient
+        .get(`/verifications/vehicle/${editingVehicle._id}`)
+        .then((res) => {
+          if (cancelled) return;
+          const docs = res.data?.data?.documents;
+          if (!Array.isArray(docs)) return;
+          const typeMap: Record<string, string> = {
+            VEHICLE_EXTERIOR_FRONT: 'EXTERIOR_FRONT',
+            VEHICLE_EXTERIOR_BACK: 'EXTERIOR_BACK',
+            VEHICLE_EXTERIOR_LEFT: 'EXTERIOR_LEFT',
+            VEHICLE_EXTERIOR_RIGHT: 'EXTERIOR_RIGHT',
+            VEHICLE_INTERIOR_CABIN: 'INTERIOR_CABIN',
+            VEHICLE_ODOMETER: 'ODOMETER',
+          };
+          const mappedMedia = docs
+            .filter((d: any) => typeMap[d.type] && d.url)
+            .map((d: any, idx: number) => ({
+              url: d.url,
+              publicId: d.publicId || '',
+              type: typeMap[d.type],
+              isPrimary: idx === 0,
+            }));
+          if (mappedMedia.length > 0) {
+            editForm.setFieldValue('media', mappedMedia);
+          }
+        })
+        .catch(() => {
+          // Optional fallback — ignore if no verification case exists yet
+        });
+      return () => {
+        cancelled = true;
+      };
+    }
+  }, [editingVehicle, populateEditForm, editForm]);
+
   const openEditModal = (vehicle: VehicleItem) => {
     setEditingVehicle(vehicle);
-    editForm.setFieldsValue({
-      make: vehicle.specs?.make,
-      model: vehicle.specs?.model,
-      year: vehicle.specs?.year,
-      color: vehicle.specs?.color,
-      transmission: vehicle.specs?.transmission,
-      fuelType: vehicle.specs?.fuelType,
-      bodyType: vehicle.specs?.bodyType,
-      seats: vehicle.specs?.seats,
-      doors: vehicle.specs?.doors,
-      plateNumber: vehicle.plateNumber,
-      vin: vehicle.vin,
-      dailyRateNgn: vehicle.pricing?.dailyRate ? vehicle.pricing.dailyRate / 100 : undefined,
-      minRentalDays: vehicle.policies?.minRentalDays,
-      maxRentalDays: vehicle.policies?.maxRentalDays,
-      fuelPolicy: vehicle.policies?.fuelPolicy,
-      description: vehicle.description,
-      media: Array.isArray(vehicle.media)
-        ? vehicle.media.map((m) => ({
-            url: m.url,
-            publicId: m.publicId || '',
-            type: m.type || 'OTHER',
-            isPrimary: Boolean(m.isPrimary),
-          }))
-        : [],
-    });
   };
 
   const handleEditSubmit = async (values: any) => {
