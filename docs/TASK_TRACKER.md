@@ -103,12 +103,12 @@ No colors outside these 21 HEX tokens may be used in stylesheets, inline styles,
 
 ---
 
-### Phase 4 — Bookings Management (Gated on Backend Phase 4)
-*Status: ⏳ Boilerplate Scaffolding Completed — Gated on Backend P4*
+### Phase 4 — Bookings Management (Backend Phase 4 Aligned)
+*Status: Completed & Integrated with Backend P4*
 - [x] **AP4-0** Scaffolding: `BookingListPage.tsx`, `BookingDetailPage.tsx` connected to route tree.
-- [ ] **AP4-1** Bookings list view (`/bookings`) with status filters (`REQUESTED`, `APPROVED`, `PAYMENT_PENDING`, `CONFIRMED`, `CANCELLED`, `COMPLETED`).
-- [ ] **AP4-2** Booking detail view: Itemized price breakdown, renter/host information, rental agreement acceptance details.
-- [ ] **AP4-3** State-appropriate admin interventions with reason capture.
+- [x] **AP4-1** Bookings list view (`/bookings`) with status filters (`REQUESTED`, `APPROVED`, `PAYMENT_PENDING`, `CONFIRMED`, `CANCELLED`, `COMPLETED`).
+- [x] **AP4-2** Booking detail view: Itemized price breakdown, renter/host information, rental agreement acceptance details.
+- [x] **AP4-3** State-appropriate admin interventions with reason capture.
 
 ---
 

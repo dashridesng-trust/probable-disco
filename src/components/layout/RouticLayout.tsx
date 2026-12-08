@@ -91,7 +91,7 @@ export const RouticLayout: React.FC<{ children: React.ReactNode }> = ({
             fontWeight: 600,
           }}
         >
-          Active Desks — P2 &amp; P3
+          Active Desks — P2, P3 &amp; P4
         </span>
       ),
       type: 'group' as const,
@@ -142,6 +142,29 @@ export const RouticLayout: React.FC<{ children: React.ReactNode }> = ({
             </span>
           ),
         },
+        {
+          key: '/bookings',
+          icon: <CalendarOutlined />,
+          label: (
+            <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span>Bookings</span>
+              <Tag
+                style={{
+                  fontSize: 10,
+                  padding: '0 6px',
+                  lineHeight: '16px',
+                  backgroundColor: ROUTIC_COLORS.ROYAL_NAVY,
+                  color: ROUTIC_COLORS.GOLDEN_AMBER,
+                  border: 'none',
+                  marginInlineEnd: 0,
+                  fontWeight: 600,
+                }}
+              >
+                P4
+              </Tag>
+            </span>
+          ),
+        },
       ],
     },
     {
@@ -163,12 +186,11 @@ export const RouticLayout: React.FC<{ children: React.ReactNode }> = ({
             fontWeight: 600,
           }}
         >
-          Gated Roadmap — P4–P14
+          Gated Roadmap — P5–P14
         </span>
       ),
       type: 'group' as const,
       children: [
-        { key: '/bookings', icon: <CalendarOutlined />, label: <span>Bookings (P4)</span> },
         { key: '/finance', icon: <DollarOutlined />, label: <span>Finance &amp; Ledger (P5)</span> },
         { key: '/rentals', icon: <CalendarOutlined />, label: <span>Rentals (P6)</span> },
         { key: '/inspections', icon: <SafetyCertificateOutlined />, label: <span>Inspections (P7)</span> },
