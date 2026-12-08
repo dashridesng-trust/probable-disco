@@ -8,9 +8,14 @@
 
 ---
 
-## 🎨 Strict Color System (21 HEX Tokens Only)
+## 🎨 Permanent Typography & Palette Standard (`docs/font.md`)
 
-No colors outside these 21 HEX tokens may be used in stylesheets, inline styles, Ant Design theme tokens, SVG icons, or components:
+All UI work must permanently follow [`docs/font.md`](file:///c:/Users/Joseph/Documents/GitHub/probable-disco/docs/font.md) unless otherwise stated:
+- **Fonts:** `Fraunces` (400, 600, italic) for headings (`clamp()`, `1.15` line-height, `-0.02em` tracking) and `Plus Jakarta Sans` (400, 500, 600) for body (`60ch–68ch`, `1.6` line-height). Never use Inter, Roboto, Arial, Helvetica, or default system sans-serif stacks.
+- **Palette Context:** Warm parchment/cream surfaces (`#F5F4ED`, `#F4F1EA`, `#FAF9F5`) and deep charcoal ink (`#141413`) instead of pure `#FFFFFF`/`#000000`, paired with Routic brand accents (`#FF5B1A`, `#F5A623`, `#07153F`, `#0C1636`, `#0B1C50`, `#172B66`).
+- **Typographic Polish:** Use true curly quotes (`“ ”`), curly apostrophes (`’`), and proper em-dashes (`—`).
+
+### Original Reference Tokens (Brand Accents & Neutrals)
 
 | Color Name | HEX Code | Theme Role (Light Mode) | Theme Role (Dark Mode) |
 |---|---|---|---|
