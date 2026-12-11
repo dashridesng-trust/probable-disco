@@ -26,6 +26,7 @@ import { ROUTIC_COLORS } from '../../theme/colors';
 import { useRouticTheme } from '../../theme/ThemeContext';
 import { formatKoboToNgn } from '../../lib/currency';
 import { ReasonCaptureModal } from '../../components/dialogs/ReasonCaptureModal';
+import { BookingTimer } from '../../components/bookings/BookingTimer';
 
 const { Title, Text } = Typography;
 
@@ -220,6 +221,26 @@ export const BookingDetailPage: React.FC = () => {
             data.cancellation.refundAmountKobo,
           )} | Penalty: ${formatKoboToNgn(data.cancellation.penaltyAmountKobo)}`}
         />
+      )}
+
+      {(data.timers?.activeTimer || data.status === 'EXPIRED' || data.timers?.isExpired) && (
+        <Card
+          variant="outlined"
+          style={{
+            marginBottom: 20,
+            borderRadius: 12,
+            backgroundColor: cardSurface,
+            borderColor: cardBorder,
+          }}
+        >
+          <BookingTimer
+            status={data.status}
+            timers={data.timers}
+            responseDeadline={data.responseDeadline}
+            paymentDeadline={data.paymentDeadline}
+            variant="detailed"
+          />
+        </Card>
       )}
 
       <Row gutter={[20, 20]}>

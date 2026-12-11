@@ -23,6 +23,7 @@ import { apiClient } from '../../api/client';
 import { ROUTIC_COLORS } from '../../theme/colors';
 import { useRouticTheme } from '../../theme/ThemeContext';
 import { formatKoboToNgn } from '../../lib/currency';
+import { BookingTimer, type BookingTimerInfo } from '../../components/bookings/BookingTimer';
 
 const { Title, Text, Paragraph } = Typography;
 const { useBreakpoint } = Grid;
@@ -61,6 +62,9 @@ export interface BookingItem {
     | 'CANCELLED'
     | 'EXPIRED'
     | 'COMPLETED';
+  responseDeadline?: string;
+  paymentDeadline?: string;
+  timers?: BookingTimerInfo | null;
   priceSnapshot?: {
     dailyRateKobo: number;
     totalDays: number;
@@ -138,7 +142,7 @@ export const BookingListPage: React.FC = () => {
   const handleRunExpiryMaintenance = async () => {
     setRunningCron(true);
     try {
-      const res = await apiClient.post('/bookings/cron/expire');
+      const res = await apiClient.post('/bookings/admin/expire');
       const expiredCount = res.data?.expiredCount ?? res.data?.data?.expiredCount ?? 0;
       message.success(`Expiry check complete — ${expiredCount} stale booking(s) expired.`);
       fetchBookings();
@@ -284,6 +288,19 @@ export const BookingListPage: React.FC = () => {
       dataIndex: 'status',
       key: 'status',
       render: (st: BookingItem['status']) => getStatusTag(st),
+    },
+    {
+      title: 'SLA Timer',
+      key: 'timers',
+      render: (_: unknown, r: BookingItem) => (
+        <BookingTimer
+          status={r.status}
+          timers={r.timers}
+          responseDeadline={r.responseDeadline}
+          paymentDeadline={r.paymentDeadline}
+          variant="compact"
+        />
+      ),
     },
     {
       title: 'Requested At',
