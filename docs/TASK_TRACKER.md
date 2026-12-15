@@ -117,12 +117,12 @@ All UI work must permanently follow [`docs/font.md`](file:///c:/Users/Joseph/Doc
 
 ---
 
-### Phase 5 — Payments & Financial Oversight (Gated on Backend Phase 5)
-*Status: ⏳ Boilerplate Scaffolding Completed — Gated on Backend P5*
+### Phase 5 — Payments & Financial Oversight (Backend Phase 5 Aligned)
+*Status: Completed & Integrated with Backend P5*
 - [x] **AP5-0** Scaffolding: `TransactionListPage.tsx` connected to route tree.
-- [ ] **AP5-1** Transaction monitoring table (Paystack reference, booking ID, amount in NGN, status, timestamps).
-- [ ] **AP5-2** Payment reconciliation exceptions view.
-- [ ] **AP5-3** **STRICT ENFORCEMENT**: Read-only oversight; all money-moving actions (refunds, deposit releases) remain disabled until policy approval.
+- [x] **AP5-1** Transaction monitoring table (Paystack reference, booking ID, amount in NGN, status, timestamps).
+- [x] **AP5-2** Payment reconciliation exceptions view.
+- [x] **AP5-3** **STRICT ENFORCEMENT**: Read-only oversight; all money-moving actions (refunds, deposit releases) remain disabled until policy approval.
 
 ---
 

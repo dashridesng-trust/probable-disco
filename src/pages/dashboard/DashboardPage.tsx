@@ -20,7 +20,7 @@ const ROADMAP_MODULES = [
   { phase: 'P2', title: 'Verification Queue', path: '/verifications', live: true },
   { phase: 'P3', title: 'Vehicles & Listings', path: '/vehicles', live: true },
   { phase: 'P4', title: 'Bookings Management', path: '/bookings', live: true },
-  { phase: 'P5', title: 'Financial Oversight', path: '/finance', live: false },
+  { phase: 'P5', title: 'Financial Oversight', path: '/finance', live: true },
   { phase: 'P6', title: 'Active Rentals', path: '/rentals', live: false },
   { phase: 'P7', title: 'Condition Inspections', path: '/inspections', live: false },
   { phase: 'P8', title: 'Host Payouts', path: '/payouts', live: false },
@@ -327,9 +327,9 @@ export const DashboardPage: React.FC = () => {
                   Finance &amp; Payouts
                 </span>
               }
-              value="Phase 5 / 8"
+              value="Read-Only"
               valueStyle={{
-                color: secondaryInk,
+                color: ROUTIC_COLORS.ROYAL_NAVY,
                 fontWeight: 600,
                 fontSize: 26,
                 marginTop: 6,
@@ -349,19 +349,20 @@ export const DashboardPage: React.FC = () => {
               <Tag
                 style={{
                   backgroundColor: isLight ? ROUTIC_COLORS.WARM_PARCHMENT : ROUTIC_COLORS.MIDNIGHT_BLUE,
-                  color: secondaryInk,
+                  color: ROUTIC_COLORS.BRIGHT_ORANGE,
                   border: 'none',
+                  fontWeight: 600,
                 }}
               >
-                Transfers Gated
+                P5 Oversight Live
               </Tag>
               <Button
                 type="link"
                 size="small"
                 onClick={() => navigate('/finance')}
-                style={{ color: secondaryInk, padding: 0 }}
+                style={{ color: ROUTIC_COLORS.BRIGHT_ORANGE, padding: 0, fontWeight: 600 }}
               >
-                Spec <ArrowRightOutlined />
+                Inspect <ArrowRightOutlined />
               </Button>
             </div>
           </Card>
