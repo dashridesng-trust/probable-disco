@@ -111,14 +111,15 @@ export const DashboardPage: React.FC = () => {
               color: primaryInk,
             }}
           >
-            Backend Phases 2, 3 &amp; 4 Active — Live Integration
+            Backend Phases 2, 3, 4 &amp; 5 Active — Live Integration
           </span>
         }
         description={
           <span style={{ color: secondaryInk }}>
-            Verification Queue (Phase 2), Vehicles &amp; Listings (Phase 3), and Bookings
-            Management (Phase 4) are connected to live NestJS endpoints. Downstream modules—
-            Finance, Rentals, and Payouts—remain gated until their backend services deploy.
+            Verification Queue (Phase 2), Vehicles &amp; Listings (Phase 3), Bookings
+            Management (Phase 4), and Payments Oversight (Phase 5) are connected to live
+            NestJS endpoints. Downstream modules—Rentals, Inspections, and Payouts—remain
+            gated until their backend services deploy.
           </span>
         }
         type="info"
@@ -371,7 +372,7 @@ export const DashboardPage: React.FC = () => {
 
       {/* Operational Review Desks */}
       <Row gutter={[20, 20]} style={{ marginBottom: 28 }}>
-        <Col xs={24} md={8}>
+        <Col xs={24} sm={12} lg={6}>
           <Card
             variant="outlined"
             className="routic-editorial-card"
@@ -397,7 +398,7 @@ export const DashboardPage: React.FC = () => {
                   borderColor: ROUTIC_COLORS.BRIGHT_ORANGE,
                 }}
               >
-                Open Queue
+                Open
               </Button>
             }
           >
@@ -408,14 +409,14 @@ export const DashboardPage: React.FC = () => {
           </Card>
         </Col>
 
-        <Col xs={24} md={8}>
+        <Col xs={24} sm={12} lg={6}>
           <Card
             variant="outlined"
             className="routic-editorial-card"
             title={
               <Space>
                 <CarOutlined style={{ color: ROUTIC_COLORS.GOLDEN_AMBER }} />
-                <span style={{ color: primaryInk }}>Phase 3 — Vehicle Listings</span>
+                <span style={{ color: primaryInk }}>Phase 3 — Vehicles</span>
               </Space>
             }
             style={{
@@ -435,7 +436,7 @@ export const DashboardPage: React.FC = () => {
                   color: ROUTIC_COLORS.WARM_PARCHMENT,
                 }}
               >
-                Open Listings
+                Open
               </Button>
             }
           >
@@ -446,7 +447,7 @@ export const DashboardPage: React.FC = () => {
           </Card>
         </Col>
 
-        <Col xs={24} md={8}>
+        <Col xs={24} sm={12} lg={6}>
           <Card
             variant="outlined"
             className="routic-editorial-card"
@@ -473,13 +474,51 @@ export const DashboardPage: React.FC = () => {
                   color: ROUTIC_COLORS.WARM_PARCHMENT,
                 }}
               >
-                Open Ledger
+                Open
               </Button>
             }
           >
             <Paragraph className="routic-prose" style={{ color: secondaryInk, fontSize: 13.5, marginBottom: 0 }}>
-              Inspect platform booking lifecycles, itemized kobo-to-NGN price snapshots,
-              agreement signatures, and execute reason-captured cancellations.
+              Inspect platform booking lifecycles, live SLA timers, itemized NGN price
+              snapshots, and execute reason-captured cancellations.
+            </Paragraph>
+          </Card>
+        </Col>
+
+        <Col xs={24} sm={12} lg={6}>
+          <Card
+            variant="outlined"
+            className="routic-editorial-card"
+            title={
+              <Space>
+                <CheckCircleOutlined style={{ color: ROUTIC_COLORS.BRIGHT_ORANGE }} />
+                <span style={{ color: primaryInk }}>Phase 5 — Payments</span>
+              </Space>
+            }
+            style={{
+              borderRadius: 12,
+              backgroundColor: cardSurface,
+              borderColor: cardBorder,
+              height: '100%',
+            }}
+            extra={
+              <Button
+                type="primary"
+                size="small"
+                onClick={() => navigate('/finance')}
+                style={{
+                  backgroundColor: ROUTIC_COLORS.BRIGHT_ORANGE,
+                  borderColor: ROUTIC_COLORS.BRIGHT_ORANGE,
+                  color: ROUTIC_COLORS.WARM_PARCHMENT,
+                }}
+              >
+                Open
+              </Button>
+            }
+          >
+            <Paragraph className="routic-prose" style={{ color: secondaryInk, fontSize: 13.5, marginBottom: 0 }}>
+              Read-only Paystack transaction monitoring, reconciliation exception tracking,
+              and server-to-server pending payment verification.
             </Paragraph>
           </Card>
         </Col>
