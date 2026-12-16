@@ -29,6 +29,7 @@ import dayjs from 'dayjs';
 import { apiClient } from '../../api/client';
 import { ROUTIC_COLORS } from '../../theme/colors';
 import { useRouticTheme } from '../../theme/ThemeContext';
+import { VehicleAvailabilityCalendar } from '../../components/vehicles/VehicleAvailabilityCalendar';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -417,6 +418,8 @@ export const VehicleDetailPage: React.FC = () => {
               ))}
             </Row>
           </Card>
+
+          {id && <VehicleAvailabilityCalendar vehicleId={id} />}
         </Col>
       </Row>
 
