@@ -21,7 +21,7 @@ const ROADMAP_MODULES = [
   { phase: 'P3', title: 'Vehicles & Listings', path: '/vehicles', live: true },
   { phase: 'P4', title: 'Bookings Management', path: '/bookings', live: true },
   { phase: 'P5', title: 'Financial Oversight', path: '/finance', live: true },
-  { phase: 'P6', title: 'Active Rentals', path: '/rentals', live: false },
+  { phase: 'P6', title: 'Active Rentals', path: '/rentals', live: true },
   { phase: 'P7', title: 'Condition Inspections', path: '/inspections', live: false },
   { phase: 'P8', title: 'Host Payouts', path: '/payouts', live: false },
   { phase: 'P9', title: 'Chat Moderation', path: '/messages', live: false },
@@ -111,15 +111,15 @@ export const DashboardPage: React.FC = () => {
               color: primaryInk,
             }}
           >
-            Backend Phases 2, 3, 4 &amp; 5 Active — Live Integration
+            Backend Phases 2, 3, 4, 5 &amp; 6 Active — Live Integration
           </span>
         }
         description={
           <span style={{ color: secondaryInk }}>
             Verification Queue (Phase 2), Vehicles &amp; Listings (Phase 3), Bookings
-            Management (Phase 4), and Payments Oversight (Phase 5) are connected to live
-            NestJS endpoints. Downstream modules—Rentals, Inspections, and Payouts—remain
-            gated until their backend services deploy.
+            Management (Phase 4), Payments Oversight (Phase 5), and Active Rentals
+            (Phase 6) are connected to live NestJS endpoints. Downstream modules—Inspections,
+            Payouts, and Moderation—remain gated until their backend services deploy.
           </span>
         }
         type="info"

@@ -126,12 +126,12 @@ All UI work must permanently follow [`docs/font.md`](file:///c:/Users/Joseph/Doc
 
 ---
 
-### Phase 6 — Rentals & Handover Management (Gated on Backend Phase 6)
-*Status: ⏳ Boilerplate Scaffolding Completed — Gated on Backend P6*
+### Phase 6 — Rentals & Handover Management (Backend Phase 6 Aligned)
+*Status: Completed & Integrated with Backend P6*
 - [x] **AP6-0** Scaffolding: `RentalListPage.tsx`, `RentalDetailPage.tsx` connected to route tree.
-- [ ] **AP6-1** Active rentals operations board (`UPCOMING`, `ACTIVE`, `ENDING_SOON`, `EXPIRED`, `OVERDUE`, `RETURN_PENDING`, `COMPLETED`).
-- [ ] **AP6-2** Rental detail view: Handover schedule, extension requests, status timestamps.
-- [ ] **AP6-3** Overdue & non-return tracking view.
+- [x] **AP6-1** Active rentals operations board (`UPCOMING`, `ACTIVE`, `ENDING_SOON`, `EXPIRED`, `OVERDUE`, `RETURN_PENDING`, `COMPLETED`).
+- [x] **AP6-2** Rental detail view: Handover schedule, extension requests, status timestamps.
+- [x] **AP6-3** Overdue & non-return tracking view.
 
 ---
 

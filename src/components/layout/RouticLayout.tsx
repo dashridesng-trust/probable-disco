@@ -91,7 +91,7 @@ export const RouticLayout: React.FC<{ children: React.ReactNode }> = ({
             fontWeight: 600,
           }}
         >
-          Active Desks — P2–P5
+          Active Desks — P2–P6
         </span>
       ),
       type: 'group' as const,
@@ -188,6 +188,29 @@ export const RouticLayout: React.FC<{ children: React.ReactNode }> = ({
             </span>
           ),
         },
+        {
+          key: '/rentals',
+          icon: <CalendarOutlined />,
+          label: (
+            <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span>Rentals</span>
+              <Tag
+                style={{
+                  fontSize: 10,
+                  padding: '0 6px',
+                  lineHeight: '16px',
+                  backgroundColor: ROUTIC_COLORS.ROYAL_NAVY,
+                  color: ROUTIC_COLORS.GOLDEN_AMBER,
+                  border: 'none',
+                  marginInlineEnd: 0,
+                  fontWeight: 600,
+                }}
+              >
+                P6
+              </Tag>
+            </span>
+          ),
+        },
       ],
     },
     {
@@ -209,12 +232,11 @@ export const RouticLayout: React.FC<{ children: React.ReactNode }> = ({
             fontWeight: 600,
           }}
         >
-          Gated Roadmap — P6–P14
+          Gated Roadmap — P7–P14
         </span>
       ),
       type: 'group' as const,
       children: [
-        { key: '/rentals', icon: <CalendarOutlined />, label: <span>Rentals (P6)</span> },
         { key: '/inspections', icon: <SafetyCertificateOutlined />, label: <span>Inspections (P7)</span> },
         { key: '/payouts', icon: <DollarOutlined />, label: <span>Payouts (P8)</span> },
         { key: '/messages', icon: <MessageOutlined />, label: <span>Messages (P9)</span> },
