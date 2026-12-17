@@ -407,11 +407,19 @@ export const VehicleDetailPage: React.FC = () => {
                         overflow: 'hidden',
                       }}
                     >
-                      <Image
-                        src={photo.url}
-                        alt="Vehicle photo"
-                        style={{ maxHeight: 210, objectFit: 'contain' }}
-                      />
+                      {photo.type === 'WALKAROUND_VIDEO' ? (
+                        <video
+                          src={photo.url}
+                          controls
+                          style={{ maxHeight: 210, width: '100%', objectFit: 'contain' }}
+                        />
+                      ) : (
+                        <Image
+                          src={photo.url}
+                          alt={photo.type || 'Vehicle photo'}
+                          style={{ maxHeight: 210, objectFit: 'contain' }}
+                        />
+                      )}
                     </div>
                   </Card>
                 </Col>

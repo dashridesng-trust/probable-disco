@@ -13,12 +13,25 @@ dayjs.extend(isBetween);
 
 const { Text } = Typography;
 
+export interface PopulatedBookingRef {
+  _id: string;
+  status?: string;
+  startAt?: string;
+  endAt?: string;
+  renterUserId?: {
+    _id?: string;
+    firstName?: string;
+    lastName?: string;
+    avatarUrl?: string;
+  };
+}
+
 export interface AvailabilityBlock {
   _id: string;
   startDate: string;
   endDate: string;
   type: 'OWNER_BLOCK' | 'BOOKING_LOCK' | 'MAINTENANCE';
-  bookingId?: string;
+  bookingId?: PopulatedBookingRef | string;
   note?: string;
 }
 
@@ -110,7 +123,14 @@ export const VehicleAvailabilityCalendar: React.FC<VehicleAvailabilityCalendarPr
       .map((b) => {
         const s = getBlockStyle(b.type);
         const range = `${dayjs(b.startDate).format('MMM D')}–${dayjs(b.endDate).format('MMM D')}`;
-        return `${s.label} (${range})${b.note ? `: ${b.note}` : ''}`;
+        const bookingObj = b.bookingId && typeof b.bookingId === 'object' ? b.bookingId : null;
+        const renterName = bookingObj?.renterUserId
+          ? `${bookingObj.renterUserId.firstName || ''} ${bookingObj.renterUserId.lastName || ''}`.trim()
+          : '';
+        const bookingMeta = bookingObj?.status
+          ? ` [${bookingObj.status}${renterName ? ` · ${renterName}` : ''}]`
+          : '';
+        return `${s.label}${bookingMeta} (${range})${b.note ? `: ${b.note}` : ''}`;
       })
       .join(' | ');
 
@@ -225,6 +245,15 @@ export const VehicleAvailabilityCalendar: React.FC<VehicleAvailabilityCalendarPr
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 8 }}>
                 {blocks.map((block) => {
                   const st = getBlockStyle(block.type);
+                  const bookingObj =
+                    block.bookingId && typeof block.bookingId === 'object'
+                      ? block.bookingId
+                      : null;
+                  const bookingIdStr = bookingObj ? bookingObj._id : (block.bookingId as string | undefined);
+                  const renterName = bookingObj?.renterUserId
+                    ? `${bookingObj.renterUserId.firstName || ''} ${bookingObj.renterUserId.lastName || ''}`.trim()
+                    : '';
+
                   return (
                     <div
                       key={block._id}
@@ -250,12 +279,17 @@ export const VehicleAvailabilityCalendar: React.FC<VehicleAvailabilityCalendarPr
                             marginInlineEnd: 0,
                           }}
                         >
-                          {st.label}
+                          {bookingObj?.status ? `${st.label} · ${bookingObj.status}` : st.label}
                         </Tag>
                         <Text className="routic-numeral" style={{ color: primaryInk, fontWeight: 500 }}>
                           {dayjs(block.startDate).format('MMM D, YYYY')} —{' '}
                           {dayjs(block.endDate).format('MMM D, YYYY')}
                         </Text>
+                        {renterName && (
+                          <Text strong style={{ fontSize: 12, color: primaryInk }}>
+                            · {renterName}
+                          </Text>
+                        )}
                         {block.note && (
                           <Text style={{ fontSize: 12, color: secondaryInk }}>
                             ({block.note})
@@ -263,9 +297,9 @@ export const VehicleAvailabilityCalendar: React.FC<VehicleAvailabilityCalendarPr
                         )}
                       </Space>
 
-                      {block.bookingId && (
+                      {bookingIdStr && (
                         <a
-                          onClick={() => navigate(`/bookings/${block.bookingId}`)}
+                          onClick={() => navigate(`/bookings/${bookingIdStr}`)}
                           style={{
                             fontSize: 12,
                             fontWeight: 600,
