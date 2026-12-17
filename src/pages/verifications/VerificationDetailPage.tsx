@@ -12,9 +12,11 @@ import {
   Form,
   Input,
   Select,
+  DatePicker,
   Image,
   Segmented,
   Alert,
+  Divider,
   App,
 } from 'antd';
 import {
@@ -24,6 +26,7 @@ import {
   ExclamationCircleOutlined,
   EnvironmentOutlined,
   ClockCircleOutlined,
+  CalendarOutlined,
   LockOutlined,
 } from '@ant-design/icons';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -157,6 +160,18 @@ export const VerificationDetailPage: React.FC = () => {
         (docSummary.canFullyApprove
           ? 'All submitted documents verified and compliant.'
           : ''),
+      vehicleLicenseExpiryDate: data?.expiryDates?.vehicleLicenseExpiryDate
+        ? dayjs(data.expiryDates.vehicleLicenseExpiryDate)
+        : undefined,
+      roadWorthinessExpiryDate: data?.expiryDates?.roadWorthinessExpiryDate
+        ? dayjs(data.expiryDates.roadWorthinessExpiryDate)
+        : undefined,
+      insuranceExpiryDate: data?.expiryDates?.insuranceExpiryDate
+        ? dayjs(data.expiryDates.insuranceExpiryDate)
+        : undefined,
+      hackneyPermitExpiryDate: data?.expiryDates?.hackneyPermitExpiryDate
+        ? dayjs(data.expiryDates.hackneyPermitExpiryDate)
+        : undefined,
     });
     setIsReviewModalVisible(true);
   };
@@ -193,6 +208,25 @@ export const VerificationDetailPage: React.FC = () => {
       }
       if (documentReviewsPayload.length > 0) {
         payload.documentReviews = documentReviewsPayload;
+      }
+
+      if (data?.targetType === 'VEHICLE') {
+        const expiryDates: Record<string, string> = {};
+        if (values.vehicleLicenseExpiryDate) {
+          expiryDates.vehicleLicenseExpiryDate = values.vehicleLicenseExpiryDate.toISOString();
+        }
+        if (values.roadWorthinessExpiryDate) {
+          expiryDates.roadWorthinessExpiryDate = values.roadWorthinessExpiryDate.toISOString();
+        }
+        if (values.insuranceExpiryDate) {
+          expiryDates.insuranceExpiryDate = values.insuranceExpiryDate.toISOString();
+        }
+        if (values.hackneyPermitExpiryDate) {
+          expiryDates.hackneyPermitExpiryDate = values.hackneyPermitExpiryDate.toISOString();
+        }
+        if (Object.keys(expiryDates).length > 0) {
+          payload.expiryDates = expiryDates;
+        }
       }
 
       const res = await apiClient.patch(`/verifications/${id}/review`, payload);
@@ -766,6 +800,36 @@ export const VerificationDetailPage: React.FC = () => {
               placeholder="Private notes for the compliance audit trail"
             />
           </Form.Item>
+
+          {data?.targetType === 'VEHICLE' && (
+            <>
+              <Divider orientation="left" plain>
+                <CalendarOutlined /> Vehicle Document Expiry Dates (Admin Entered)
+              </Divider>
+              <Row gutter={12}>
+                <Col span={12}>
+                  <Form.Item name="vehicleLicenseExpiryDate" label="Vehicle License Expiry">
+                    <DatePicker style={{ width: '100%' }} />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item name="roadWorthinessExpiryDate" label="Roadworthiness Expiry">
+                    <DatePicker style={{ width: '100%' }} />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item name="insuranceExpiryDate" label="Insurance Expiry">
+                    <DatePicker style={{ width: '100%' }} />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item name="hackneyPermitExpiryDate" label="Hackney Permit Expiry (Optional)">
+                    <DatePicker style={{ width: '100%' }} />
+                  </Form.Item>
+                </Col>
+              </Row>
+            </>
+          )}
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 16 }}>
             <Button onClick={() => setIsReviewModalVisible(false)}>Cancel</Button>

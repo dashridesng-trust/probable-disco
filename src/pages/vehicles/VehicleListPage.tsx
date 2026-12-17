@@ -847,10 +847,11 @@ export const VehicleListPage: React.FC = () => {
                                 options={[
                                   { label: 'Exterior Front', value: 'EXTERIOR_FRONT' },
                                   { label: 'Exterior Back', value: 'EXTERIOR_BACK' },
-                                  { label: 'Exterior Left', value: 'EXTERIOR_LEFT' },
-                                  { label: 'Exterior Right', value: 'EXTERIOR_RIGHT' },
                                   { label: 'Interior Cabin', value: 'INTERIOR_CABIN' },
+                                  { label: 'Interior 2', value: 'INTERIOR_2' },
+                                  { label: 'Interior 3', value: 'INTERIOR_3' },
                                   { label: 'Odometer', value: 'ODOMETER' },
+                                  { label: 'Walkaround Video', value: 'WALKAROUND_VIDEO' },
                                   { label: 'Other', value: 'OTHER' },
                                 ]}
                               />
