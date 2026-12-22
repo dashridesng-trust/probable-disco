@@ -8,6 +8,7 @@ import {
   Space,
   Typography,
   Descriptions,
+  Image,
   App,
 } from 'antd';
 import {
@@ -269,20 +270,11 @@ export const RentalDetailPage: React.FC = () => {
               borderRadius: 12,
               backgroundColor: cardSurface,
               borderColor: cardBorder,
+              marginBottom: 20,
             }}
           >
             <Descriptions column={1} size="small">
-              <Descriptions.Item label="Host Pickup Confirmation">
-                {data.pickupConfirmation?.ownerConfirmedAt ? (
-                  <Tag icon={<CheckCircleOutlined />} color="success">
-                    Confirmed at{' '}
-                    {dayjs(data.pickupConfirmation.ownerConfirmedAt).format('YYYY-MM-DD HH:mm')}
-                  </Tag>
-                ) : (
-                  <Tag icon={<ClockCircleOutlined />}>Pending Host Confirmation</Tag>
-                )}
-              </Descriptions.Item>
-              <Descriptions.Item label="Renter Pickup Confirmation">
+              <Descriptions.Item label="1. Renter Pickup Confirmation">
                 {data.pickupConfirmation?.renterConfirmedAt ? (
                   <Tag icon={<CheckCircleOutlined />} color="success">
                     Confirmed at{' '}
@@ -292,10 +284,133 @@ export const RentalDetailPage: React.FC = () => {
                   <Tag icon={<ClockCircleOutlined />}>Pending Renter Confirmation</Tag>
                 )}
               </Descriptions.Item>
+              <Descriptions.Item label="2. Owner Pickup Confirmation">
+                {data.pickupConfirmation?.ownerConfirmedAt ? (
+                  <Tag icon={<CheckCircleOutlined />} color="success">
+                    Confirmed at{' '}
+                    {dayjs(data.pickupConfirmation.ownerConfirmedAt).format('YYYY-MM-DD HH:mm')}
+                  </Tag>
+                ) : (
+                  <Tag icon={<ClockCircleOutlined />}>Pending Owner Confirmation</Tag>
+                )}
+              </Descriptions.Item>
             </Descriptions>
           </Card>
+
+          {(data.pickupDetails?.pickupInstructions ||
+            data.pickupDetails?.existingDamageNotes) && (
+            <Card
+              title={<span style={{ color: primaryInk }}>Pickup Details &amp; Pre-Handover Notes</span>}
+              variant="outlined"
+              style={{
+                borderRadius: 12,
+                backgroundColor: cardSurface,
+                borderColor: cardBorder,
+                marginBottom: 20,
+              }}
+            >
+              <Descriptions column={1} size="small">
+                {data.pickupDetails?.pickupInstructions && (
+                  <Descriptions.Item label="Pickup Instructions">
+                    <Text style={{ color: primaryInk }}>
+                      {data.pickupDetails.pickupInstructions}
+                    </Text>
+                  </Descriptions.Item>
+                )}
+                {data.pickupDetails?.existingDamageNotes && (
+                  <Descriptions.Item label="Existing Damage Notes">
+                    <Text style={{ color: ROUTIC_COLORS.GOLDEN_AMBER, fontWeight: 500 }}>
+                      {data.pickupDetails.existingDamageNotes}
+                    </Text>
+                  </Descriptions.Item>
+                )}
+              </Descriptions>
+            </Card>
+          )}
         </Col>
       </Row>
+
+      {Array.isArray(data.pickupPhotos) && data.pickupPhotos.length > 0 && (
+        <Card
+          title={
+            <span style={{ color: primaryInk }}>
+              Handover Pickup Photos ({data.pickupPhotos.length})
+            </span>
+          }
+          variant="outlined"
+          style={{
+            borderRadius: 12,
+            backgroundColor: cardSurface,
+            borderColor: cardBorder,
+            marginTop: 20,
+          }}
+        >
+          <Row gutter={[16, 16]}>
+            {data.pickupPhotos.map((photo: any, idx: number) => (
+              <Col xs={24} sm={12} md={8} key={photo._id || idx}>
+                <Card
+                  size="small"
+                  variant="outlined"
+                  style={{
+                    borderRadius: 10,
+                    backgroundColor: isLight
+                      ? ROUTIC_COLORS.CREAM_SURFACE
+                      : ROUTIC_COLORS.MIDNIGHT_BLUE,
+                    borderColor: cardBorder,
+                  }}
+                >
+                  <div style={{ marginBottom: 8 }}>
+                    <Tag
+                      style={{
+                        backgroundColor: ROUTIC_COLORS.ROYAL_NAVY,
+                        color: ROUTIC_COLORS.WARM_PARCHMENT,
+                        border: 'none',
+                        fontWeight: 600,
+                      }}
+                    >
+                      {photo.category || 'EXTERIOR'}
+                    </Tag>
+                  </div>
+                  <div
+                    style={{
+                      height: 190,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      backgroundColor: isLight
+                        ? ROUTIC_COLORS.WARM_PARCHMENT
+                        : ROUTIC_COLORS.DARK_NAVY,
+                      borderRadius: 8,
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <Image
+                      src={photo.url}
+                      alt={photo.category || 'Pickup photo'}
+                      style={{ maxHeight: 190, objectFit: 'contain' }}
+                    />
+                  </div>
+                  {photo.description && (
+                    <Text style={{ display: 'block', marginTop: 8, fontSize: 12, color: primaryInk }}>
+                      {photo.description}
+                    </Text>
+                  )}
+                  <div
+                    className="routic-numeral"
+                    style={{ marginTop: 6, fontSize: 11, color: secondaryInk }}
+                  >
+                    {photo.capturedAt
+                      ? `Captured: ${dayjs(photo.capturedAt).format('YYYY-MM-DD HH:mm')}`
+                      : photo.uploadedAt
+                      ? `Uploaded: ${dayjs(photo.uploadedAt).format('YYYY-MM-DD HH:mm')}`
+                      : null}
+                  </div>
+                </Card>
+              </Col>
+            ))}
+          </Row>
+        </Card>
+      )}
     </div>
   );
 };

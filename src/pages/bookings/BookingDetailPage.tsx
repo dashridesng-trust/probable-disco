@@ -304,6 +304,18 @@ export const BookingDetailPage: React.FC = () => {
                   <Text style={{ color: ROUTIC_COLORS.BRIGHT_ORANGE }}>{data.rejectionReason}</Text>
                 </Descriptions.Item>
               )}
+              {data.pickupDetails?.pickupInstructions && (
+                <Descriptions.Item label="Pickup Instructions">
+                  <Text style={{ color: primaryInk }}>{data.pickupDetails.pickupInstructions}</Text>
+                </Descriptions.Item>
+              )}
+              {data.pickupDetails?.existingDamageNotes && (
+                <Descriptions.Item label="Existing Damage Notes">
+                  <Text style={{ color: ROUTIC_COLORS.GOLDEN_AMBER, fontWeight: 500 }}>
+                    {data.pickupDetails.existingDamageNotes}
+                  </Text>
+                </Descriptions.Item>
+              )}
             </Descriptions>
           </Card>
 

@@ -794,12 +794,48 @@ export const VehicleListPage: React.FC = () => {
                         <Form.Item
                           noStyle
                           shouldUpdate={(prev, cur) =>
-                            prev?.media?.[name]?.url !== cur?.media?.[name]?.url
+                            prev?.media?.[name]?.url !== cur?.media?.[name]?.url ||
+                            prev?.media?.[name]?.type !== cur?.media?.[name]?.type
                           }
                         >
                           {({ getFieldValue }) => {
                             const url = getFieldValue(['media', name, 'url']);
-                            return url ? (
+                            const mediaType = getFieldValue(['media', name, 'type']);
+                            if (!url) {
+                              return (
+                                <div
+                                  style={{
+                                    width: 84,
+                                    height: 58,
+                                    borderRadius: 6,
+                                    border: `1px dashed ${cardBorder}`,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    fontSize: 11,
+                                    color: secondaryInk,
+                                  }}
+                                >
+                                  No Preview
+                                </div>
+                              );
+                            }
+                            if (mediaType === 'WALKAROUND_VIDEO') {
+                              return (
+                                <video
+                                  src={url}
+                                  controls
+                                  style={{
+                                    width: 84,
+                                    height: 58,
+                                    objectFit: 'cover',
+                                    borderRadius: 6,
+                                    border: `1px solid ${cardBorder}`,
+                                  }}
+                                />
+                              );
+                            }
+                            return (
                               <Image
                                 src={url}
                                 alt="Vehicle media"
@@ -811,22 +847,6 @@ export const VehicleListPage: React.FC = () => {
                                   border: `1px solid ${cardBorder}`,
                                 }}
                               />
-                            ) : (
-                              <div
-                                style={{
-                                  width: 84,
-                                  height: 58,
-                                  borderRadius: 6,
-                                  border: `1px dashed ${cardBorder}`,
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  fontSize: 11,
-                                  color: secondaryInk,
-                                }}
-                              >
-                                No Preview
-                              </div>
                             );
                           }}
                         </Form.Item>

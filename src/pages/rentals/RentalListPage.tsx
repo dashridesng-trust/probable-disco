@@ -248,17 +248,6 @@ export const RentalListPage: React.FC = () => {
         return (
           <Space size={6} wrap={false}>
             <Tag
-              icon={ownerOk ? <CheckCircleOutlined /> : <ClockCircleOutlined />}
-              style={{
-                marginInlineEnd: 0,
-                backgroundColor: ownerOk ? ROUTIC_COLORS.DEEP_NAVY : ROUTIC_COLORS.CREAM_SURFACE,
-                color: ownerOk ? ROUTIC_COLORS.WARM_PARCHMENT : ROUTIC_COLORS.SLATE_GRAY,
-                border: 'none',
-              }}
-            >
-              Host
-            </Tag>
-            <Tag
               icon={renterOk ? <CheckCircleOutlined /> : <ClockCircleOutlined />}
               style={{
                 marginInlineEnd: 0,
@@ -268,6 +257,17 @@ export const RentalListPage: React.FC = () => {
               }}
             >
               Renter
+            </Tag>
+            <Tag
+              icon={ownerOk ? <CheckCircleOutlined /> : <ClockCircleOutlined />}
+              style={{
+                marginInlineEnd: 0,
+                backgroundColor: ownerOk ? ROUTIC_COLORS.DEEP_NAVY : ROUTIC_COLORS.CREAM_SURFACE,
+                color: ownerOk ? ROUTIC_COLORS.WARM_PARCHMENT : ROUTIC_COLORS.SLATE_GRAY,
+                border: 'none',
+              }}
+            >
+              Owner
             </Tag>
           </Space>
         );
