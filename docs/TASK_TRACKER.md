@@ -135,11 +135,11 @@ All UI work must permanently follow [`docs/font.md`](file:///c:/Users/Joseph/Doc
 
 ---
 
-### Phase 7 — Inspections & Completion Review (Gated on Backend Phase 7)
-*Status: ⏳ Boilerplate Scaffolding Completed — Gated on Backend P7*
+### Phase 7 — Inspections & Completion Review (Backend Phase 7 Aligned)
+*Status: Completed & Integrated with Backend P7*
 - [x] **AP7-0** Scaffolding: `InspectionListPage.tsx`, `InspectionDetailPage.tsx` connected to route tree.
-- [ ] **AP7-1** Pickup vs Return inspection comparison viewer (odometer, fuel, condition notes, before/after photos).
-- [ ] **AP7-2** Completion verification records.
+- [x] **AP7-1** Pickup vs Return inspection comparison viewer (odometer, fuel, condition notes, before/after photos).
+- [x] **AP7-2** Completion verification records.
 
 ---
 
